@@ -3125,58 +3125,109 @@ if(clear){const c=ini.find(x=>String(x.id)===clear.dataset.condClear);if(c)c.con
 ['rnum','rsort'].forEach(id=>$(id)?.addEventListener('change',()=>rec()));
 const baseRec=rec;
 rec=function(){baseRec();};
-// Portable backup: capture all app-owned localStorage entries, preserving existing key names.
-const tools=document.createElement('section');tools.className='panel';tools.innerHTML='<h2>Backup e portabilidade</h2><p class="note">Exporte o estado salvo neste navegador para um arquivo JSON. A importação substitui os dados locais correspondentes; faça um backup antes.</p><div class="admin-tools"><button class="fb" id="exportBackup">Exportar backup</button><label class="fb" for="importBackup" style="cursor:pointer">Importar backup</label><input id="importBackup" type="file" accept="application/json,.json" hidden></div><p class="note" id="backupStatus" aria-live="polite"></p>';
+// Portable backup v2: inclui todas as chaves do aplicativo e a biblioteca persistente de áudio.
+const tools=document.createElement('section');tools.className='panel';tools.innerHTML='<h2>Backup e portabilidade</h2><p class="note">O backup inclui os dados dos módulos, preferências e a biblioteca de áudio salva neste navegador. Arquivos temporários que ainda não foram persistidos não podem ser incluídos.</p><div class="admin-tools"><button class="fb" id="exportBackup">Exportar backup</button><label class="fb" for="importBackup" style="cursor:pointer">Importar backup</label><input id="importBackup" type="file" accept="application/json,.json" hidden></div><p class="note" id="backupStatus" aria-live="polite"></p>';
 $('tabIni').append(tools);
-const ownedKeys=['balanceador5_estado_completo_v1','balanceador5_historico_combate_v1','balanceador5_condicoes_detalhes_v1','balanceador5_simulador_perfis_v2','dndCompendioAltissimoEstado','balanceador5_musica_prefs_v1','bal-theme'];
-$('exportBackup').addEventListener('click',()=>{
-const payload={format:'BalanceadorBackup',version:1,createdAt:new Date().toISOString(),data:{}};
-ownedKeys.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)payload.data[k]=v}catch(e){}});
-const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='backup-balanceador-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-$('backupStatus').textContent='Backup exportado. Guarde o arquivo em outro local seguro.';
+const ownsKey=k=>/^(?:bal-|balanceador|balanciador|dndCompendio)/i.test(k);
+const listOwnedKeys=()=>{const out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&ownsKey(k))out.push(k)}return out};
+const requestResult=req=>new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Falha ao ler o banco de músicas.'))});
+const transactionDone=tx=>new Promise((resolve,reject)=>{tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error||new Error('Falha na transação do banco de músicas.'))});
+const openBackupDB=()=>new Promise((resolve,reject)=>{
+if(!window.indexedDB)return reject(new Error('Este navegador não oferece IndexedDB; não é possível incluir a biblioteca de áudio.'));
+const req=indexedDB.open('balanceador5_musicas_v1',1);
+req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'id'});if(!db.objectStoreNames.contains('blobs'))db.createObjectStore('blobs')};
+req.onsuccess=()=>{const db=req.result;if(!db.objectStoreNames.contains('meta')||!db.objectStoreNames.contains('blobs')){db.close();reject(new Error('A estrutura do banco de músicas é incompatível.'));}else resolve(db)};
+req.onerror=req.onblocked=()=>reject(req.error||new Error('Não foi possível abrir o banco de músicas.'));
+});
+const bytesToBase64=bytes=>{let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)};
+const base64ToBytes=value=>{const binary=atob(value);const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes};
+async function readMusicBackup(){
+const db=await openBackupDB();
+try{
+const tx=db.transaction(['meta','blobs'],'readonly');
+const metaReq=tx.objectStore('meta').getAll(),keysReq=tx.objectStore('blobs').getAllKeys(),blobsReq=tx.objectStore('blobs').getAll();
+const [meta,keys,blobs]=await Promise.all([requestResult(metaReq),requestResult(keysReq),requestResult(blobsReq)]);
+await transactionDone(tx);
+const files=[];
+for(let i=0;i<keys.length;i++){
+const blob=blobs[i];if(!(blob instanceof Blob))continue;
+files.push({id:String(keys[i]),type:blob.type||'application/octet-stream',size:blob.size,base64:bytesToBase64(new Uint8Array(await blob.arrayBuffer()))});
+}
+return {database:'balanceador5_musicas_v1',version:1,meta,files};
+}finally{db.close()}
+}
+async function restoreMusicBackup(music){
+if(!music||music.database!=='balanceador5_musicas_v1'||music.version!==1||!Array.isArray(music.meta)||!Array.isArray(music.files))throw new Error('A biblioteca de áudio deste backup está inválida.');
+const db=await openBackupDB();
+try{
+const tx=db.transaction(['meta','blobs'],'readwrite'),meta=tx.objectStore('meta'),blobs=tx.objectStore('blobs');
+meta.clear();blobs.clear();
+music.meta.forEach(item=>{if(!item||typeof item.id!=='string')throw new Error('Há metadados de áudio inválidos.');meta.put(item)});
+music.files.forEach(file=>{
+if(!file||typeof file.id!=='string'||typeof file.base64!=='string')throw new Error('Há um arquivo de áudio inválido no backup.');
+const blob=new Blob([base64ToBytes(file.base64)],{type:String(file.type||'application/octet-stream')});
+if(Number.isFinite(file.size)&&blob.size!==file.size)throw new Error('Um arquivo de áudio está incompleto no backup.');
+blobs.put(blob,file.id);
+});
+await transactionDone(tx);
+return music.files.length;
+}finally{db.close()}
+}
+$('exportBackup').addEventListener('click',async()=>{
+const button=$('exportBackup'),status=$('backupStatus');button.disabled=true;status.textContent='Preparando backup, incluindo a biblioteca de áudio…';
+try{
+const data={};listOwnedKeys().forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});
+const indexedDBData=await readMusicBackup();
+const payload={format:'BalanceadorBackup',version:2,createdAt:new Date().toISOString(),data,indexedDB:indexedDBData};
+const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='backup-balanceador-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+status.textContent='Backup completo exportado: '+Object.keys(data).length+' conjuntos de dados e '+indexedDBData.files.length+' arquivo(s) de áudio.';
+}catch(err){status.textContent='Não foi possível concluir o backup: '+(err?.message||'erro desconhecido')+'. Nenhum arquivo foi exportado.'}
+finally{button.disabled=false}
 });
 $('importBackup').addEventListener('change',async e=>{
-const input=e.target, f=input.files?.[0];if(!f)return;
+const input=e.target,f=input.files?.[0];if(!f)return;
 const status=$('backupStatus');
 try{
 const parsed=JSON.parse(await f.text());
-// Accept backups exported by this version and compatible older layouts.
 let source=parsed?.data??parsed?.storage??parsed?.localStorage??parsed;
 if(typeof source==='string')source=JSON.parse(source);
 if(!source||typeof source!=='object'||Array.isArray(source))throw new Error('O arquivo não contém dados de backup válidos.');
-if(parsed?.format && parsed.format!=='BalanceadorBackup')throw new Error('Este arquivo pertence a outro formato de backup.');
-if(parsed?.format==='BalanceadorBackup' && Number(parsed.version)>1)throw new Error('Este backup foi criado por uma versão mais nova do Balanceador.');
+if(parsed?.format&&parsed.format!=='BalanceadorBackup')throw new Error('Este arquivo pertence a outro formato.');
+if(parsed?.format==='BalanceadorBackup'&&Number(parsed.version)>2)throw new Error('Este backup foi criado por uma versão mais nova do Balanceador.');
 const entries=[];
-for(const k of ownedKeys){
-if(!Object.prototype.hasOwnProperty.call(source,k))continue;
-let v=source[k];
-if(v===undefined||v===null)continue;
+for(const k of Object.keys(source)){
+if(!ownsKey(k))continue;
+let v=source[k];if(v===undefined||v===null)continue;
 if(typeof v!=='string')v=JSON.stringify(v);
-// Validate structured app data before changing the browser storage.
-if(k!=='bal-theme'){
-try{JSON.parse(v)}catch(_){throw new Error('O dado "'+k+'" está corrompido no arquivo.');}
-}
+if(k!=='bal-theme'){try{JSON.parse(v)}catch(_){throw new Error('O dado "'+k+'" está corrompido no arquivo.')}}
 entries.push([k,v]);
 }
-// Also accept the older single-state backup format.
-if(entries.length===0 && source.version===1 && (source.party||source.mons||source.ini)){
-entries.push(['balanceador5_estado_completo_v1',JSON.stringify(source)]);
-}
+if(entries.length===0&&source.version===1&&(source.party||source.mons||source.ini))entries.push(['balanceador5_estado_completo_v1',JSON.stringify(source)]);
 if(entries.length===0)throw new Error('Nenhum dado compatível foi encontrado neste arquivo.');
-if(!confirm('Foram encontrados '+entries.length+' conjuntos de dados. A importação substituirá os dados correspondentes deste navegador. Deseja continuar?'))return;
-// Keep a rollback snapshot so a quota/security error cannot leave a half-imported backup.
-const previous=entries.map(([k])=>[k,localStorage.getItem(k)]);
+const hasMusic=parsed?.format==='BalanceadorBackup'&&Number(parsed.version)>=2&&!!parsed.indexedDB;
+if(hasMusic){
+const m=parsed.indexedDB;
+if(m.database!=='balanceador5_musicas_v1'||m.version!==1||!Array.isArray(m.meta)||!Array.isArray(m.files))throw new Error('A biblioteca de áudio deste backup está inválida.');
+m.files.forEach(file=>{if(!file||typeof file.id!=='string'||typeof file.base64!=='string')throw new Error('Um arquivo de áudio do backup está inválido.');const blob=new Blob([base64ToBytes(file.base64)]);if(Number.isFinite(file.size)&&blob.size!==file.size)throw new Error('Um arquivo de áudio do backup está incompleto.')});
+}
+const currentKeys=listOwnedKeys(),incoming=new Set(entries.map(([k])=>k));
+const removeKeys=parsed?.format==='BalanceadorBackup'&&Number(parsed.version)>=2?currentKeys.filter(k=>!incoming.has(k)):[];
+const total=entries.length+removeKeys.length+(hasMusic?1:0);
+if(!confirm('Backup com '+entries.length+' conjunto(s) de dados'+(hasMusic?' e '+parsed.indexedDB.files.length+' arquivo(s) de áudio':'')+'. A importação substituirá os dados correspondentes'+(removeKeys.length?' e removerá '+removeKeys.length+' chave(s) ausente(s) no backup':'')+' deste navegador. Deseja continuar?'))return;
+const affected=[...new Set([...entries.map(([k])=>k),...removeKeys])],previous=affected.map(k=>[k,localStorage.getItem(k)]);
 try{
 entries.forEach(([k,v])=>localStorage.setItem(k,v));
+removeKeys.forEach(k=>localStorage.removeItem(k));
+if(hasMusic)await restoreMusicBackup(parsed.indexedDB);
 }catch(writeError){
 previous.forEach(([k,v])=>{try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(_){}});
 throw writeError;
 }
-status.textContent='Backup importado ('+entries.length+' conjuntos de dados). Recarregando para aplicar as alterações…';
-setTimeout(()=>location.reload(),700);
-}catch(err){status.textContent='Falha ao importar: '+(err?.message||'arquivo inválido');}
-finally{input.value='';}
+status.textContent='Backup importado com sucesso ('+entries.length+' conjunto(s) de dados'+(hasMusic+' '?'' : '')+(hasMusic?', '+parsed.indexedDB.files.length+' arquivo(s) de áudio':'')+'). Recarregando…';
+setTimeout(()=>location.reload(),800);
+}catch(err){status.textContent='Falha ao importar: '+(err?.message||'arquivo inválido')}
+finally{input.value=''}
 });
 })();</script>
 
