@@ -3158,17 +3158,14 @@ return {database:'balanceador5_musicas_v1',version:1,meta,files};
 }
 async function restoreMusicBackup(music){
 if(!music||music.database!=='balanceador5_musicas_v1'||music.version!==1||!Array.isArray(music.meta)||!Array.isArray(music.files))throw new Error('A biblioteca de áudio deste backup está inválida.');
+music.meta.forEach(item=>{if(!item||typeof item.id!=='string')throw new Error('Há metadados de áudio inválidos.')});
+music.files.forEach(file=>{if(!file||typeof file.id!=='string'||typeof file.base64!=='string')throw new Error('Há um arquivo de áudio inválido no backup.');const blob=new Blob([base64ToBytes(file.base64)]);if(Number.isFinite(file.size)&&blob.size!==file.size)throw new Error('Um arquivo de áudio está incompleto.')});
 const db=await openBackupDB();
 try{
 const tx=db.transaction(['meta','blobs'],'readwrite'),meta=tx.objectStore('meta'),blobs=tx.objectStore('blobs');
 meta.clear();blobs.clear();
-music.meta.forEach(item=>{if(!item||typeof item.id!=='string')throw new Error('Há metadados de áudio inválidos.');meta.put(item)});
-music.files.forEach(file=>{
-if(!file||typeof file.id!=='string'||typeof file.base64!=='string')throw new Error('Há um arquivo de áudio inválido no backup.');
-const blob=new Blob([base64ToBytes(file.base64)],{type:String(file.type||'application/octet-stream')});
-if(Number.isFinite(file.size)&&blob.size!==file.size)throw new Error('Um arquivo de áudio está incompleto no backup.');
-blobs.put(blob,file.id);
-});
+music.meta.forEach(item=>meta.put(item));
+music.files.forEach(file=>{const blob=new Blob([base64ToBytes(file.base64)],{type:String(file.type||'application/octet-stream')});blobs.put(blob,file.id)});
 await transactionDone(tx);
 return music.files.length;
 }finally{db.close()}
@@ -3224,7 +3221,7 @@ if(hasMusic)await restoreMusicBackup(parsed.indexedDB);
 previous.forEach(([k,v])=>{try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(_){}});
 throw writeError;
 }
-status.textContent='Backup importado com sucesso ('+entries.length+' conjunto(s) de dados'+(hasMusic+' '?'' : '')+(hasMusic?', '+parsed.indexedDB.files.length+' arquivo(s) de áudio':'')+'). Recarregando…';
+status.textContent='Backup importado com sucesso ('+entries.length+' conjunto(s) de dados'+(hasMusic?', '+parsed.indexedDB.files.length+' arquivo(s) de áudio':'')+'). Recarregando…';
 setTimeout(()=>location.reload(),800);
 }catch(err){status.textContent='Falha ao importar: '+(err?.message||'arquivo inválido')}
 finally{input.value=''}
