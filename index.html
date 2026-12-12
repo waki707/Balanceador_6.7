@@ -2123,7 +2123,11 @@ state.activeWildshape[btn.dataset.charid] = btn.dataset.idx;
 const activeBlock = document.querySelector('.statblock.active');
 if(activeBlock) state.activeTab = activeBlock.id.replace('block-','');
 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}catch(err){}
+}catch(err){
+console.warn('Não foi possível salvar o estado do compêndio:',err);
+const badge=document.getElementById('autosaveStatus');
+if(badge){badge.textContent='Falha ao salvar o compêndio';badge.title='Verifique o espaço disponível no armazenamento do navegador.'}
+}
 }
 function loadState(){
 let state = null;
@@ -2131,12 +2135,13 @@ try{
 const raw = localStorage.getItem(STORAGE_KEY);
 if(raw) state = JSON.parse(raw);
 }catch(err){}
-if(state){
-Object.keys(state.hp || {}).forEach(id=>{
+if(state && typeof state==='object' && !Array.isArray(state)){
+const hp=state.hp&&typeof state.hp==='object'?state.hp:{};
+Object.keys(hp).forEach(id=>{
 const inp = document.querySelector(`.hp-input[data-id="${id}"]`);
 const c = chars.find(ch=>ch.id===id);
-if(inp && c){
-const val = parseFloat(state.hp[id]);
+const val = Number(hp[id]);
+if(inp && c && Number.isFinite(val)){
 inp.value = val;
 inp.dataset.current = val;
 const pct = Math.max(0, Math.min(100, (val / c.hp) * 100));
@@ -2144,20 +2149,27 @@ const bar = document.getElementById('hpbar-'+id);
 if(bar) bar.style.width = pct + '%';
 }
 });
-(state.resUsed || []).forEach(key=>{
+const resUsed=Array.isArray(state.resUsed)?state.resUsed:[];
+resUsed.forEach(key=>{
+if(typeof key!=='string')return;
 const [charid, rkey, idx] = key.split('|');
 const dot = document.querySelector(`.res-dot[data-charid="${charid}"][data-key="${rkey}"][data-idx="${idx}"]`);
 if(dot) dot.classList.add('used');
 });
 const condCharIds = new Set();
-(state.condActive || []).forEach(key=>{
+const condActive=Array.isArray(state.condActive)?state.condActive:[];
+condActive.forEach(key=>{
+if(typeof key!=='string')return;
 const [charid, cond] = key.split('|');
 const chip = document.querySelector(`.cond-chip[data-charid="${charid}"][data-cond="${cond}"]`);
 if(chip){ chip.classList.add('active'); condCharIds.add(charid); }
 });
 condCharIds.forEach(id=>updateCondSummary(id));
-Object.keys(state.activeWildshape || {}).forEach(charId=>{
-const idx = parseInt(state.activeWildshape[charId]);
+const activeWildshape=state.activeWildshape&&typeof state.activeWildshape==='object'?state.activeWildshape:{};
+Object.keys(activeWildshape).forEach(charId=>{
+const idx = Number(activeWildshape[charId]);
+const c=chars.find(ch=>ch.id===charId);
+if(!Number.isInteger(idx)||!c||!Array.isArray(c.wildShapes)||!c.wildShapes[idx])return;
 const btn = document.querySelector(`.ws-btn[data-charid="${charId}"][data-idx="${idx}"]`);
 if(btn){
 btn.classList.add('active');
@@ -2166,8 +2178,9 @@ const wsVal = state.wsHp && state.wsHp[charId];
 if(wsVal !== undefined){
 const wsInp = document.querySelector(`.ws-hp-input[data-charid="${charId}"]`);
 if(wsInp){
-const val = parseFloat(wsVal);
-const max = parseFloat(wsInp.dataset.max);
+const val = Number(wsVal);
+const max = Number(wsInp.dataset.max);
+if(Number.isFinite(val)){
 wsInp.value = val;
 wsInp.dataset.current = val;
 const pct = Math.max(0, Math.min(100, (val / max) * 100));
@@ -2176,9 +2189,10 @@ if(bar) bar.style.width = pct + '%';
 }
 }
 }
+}
 });
 }
-selectTab((state && state.activeTab) || 'berrian');
+selectTab((state && typeof state.activeTab==='string' && document.getElementById('tab-'+state.activeTab)) ? state.activeTab : 'berrian');
 }
 loadState();
 function recalcHits(){
