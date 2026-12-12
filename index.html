@@ -904,7 +904,7 @@ drawIni();
 }
 let RF=null;
 function calcExpr(s){let i=0;
-const num=()=>{const j=i;while(i<s.length&&/[0-9.]/.test(s[i]))i++;const v=parseFloat(s.slice(j,i));if(j===i||isNaN(v))throw 0;return v};
+const num=()=>{const m=/^(?:\d+(?:\.\d*)?|\.\d+)/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;const v=Number(m[0]);if(!Number.isFinite(v))throw 0;return v};
 const fac=()=>{if(s[i]==="-"){i++;return -fac()}if(s[i]==="+"){i++;return fac()}if(s[i]==="("){i++;const v=ex();if(s[i]!==")")throw 0;i++;return v}return num()};
 const term=()=>{let v=fac();while(s[i]==="*"||s[i]==="/"){const o=s[i++],r=fac();if(o==="/"&&r===0)throw 0;v=o==="*"?v*r:v/r}return v};
 const ex=()=>{let v=term();while(s[i]==="+"||s[i]==="-"){const o=s[i++],r=term();v=o==="+"?v+r:v-r}return v};
