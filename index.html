@@ -376,17 +376,20 @@ body .panel{transition:box-shadow .3s}body .panel:hover{box-shadow:0 20px 42px -
   <section id="tabItens" role="tabpanel" aria-labelledby="t6" hidden>
     <div class="panel reward-panel" id="recompensas">
       <div class="hd"><h2>Gerador de Recompensas</h2><span class="note" style="margin:0">Tesouros para suas aventuras</span></div>
-      <p class="note">Monte uma recompensa rápida ou um tesouro de chefe. As quantidades de moedas são mais moderadas e aumentam conforme o ND e o tamanho do grupo. Ajuste as opções e gere, refaça ou copie o resultado.</p>
+      <p class="note">Gere tesouros individuais ou de covil com as tabelas do Livro do Mestre 2024. Para exploração e lojas, use os resultados como ponto de partida. Preferências de tesouro seguem as categorias do Livro dos Monstros.</p>
       <div class="reward-controls">
-        <label class="f">ND do encontro<select id="rwNd"><option value="0">0–1/2</option><option value="1">1–4</option><option value="5" selected>5–10</option><option value="11">11–16</option><option value="17">17–20</option><option value="21">21–30</option></select></label>
-        <label class="f">Quantidade de jogadores<input id="rwParty" type="number" min="1" max="12" value="4"></label>
+        <label class="f">ND da criatura/líder<select id="rwNd"><option value="0">0–4</option><option value="5" selected>5–10</option><option value="11">11–16</option><option value="17">17+</option></select></label>
+        <label class="f">Origem do tesouro<select id="rwSource"><option value="individual">Criatura individual</option><option value="lair">Covil / grande tesouro</option><option value="explore">Exploração / baú</option><option value="shop">Loja / penhor</option></select></label>
+        <label class="f">Quantidade de criaturas<input id="rwCreatures" type="number" min="1" max="100" value="1"></label>
+        <label class="f">Preferência da criatura<select id="rwPref"><option value="any">Qualquer (Any)</option><option value="individual">Individual</option><option value="none">Nenhum</option><option value="arcana">Arcano</option><option value="armaments">Bélico</option><option value="relics">Religioso</option><option value="implements">Utilitário</option></select></label>
+        <label class="f">Tema do tesouro<select id="rwTheme"><option value="auto">Automático / aleatório</option><option value="arcana">Arcano</option><option value="armaments">Bélico</option><option value="relics">Religioso</option><option value="implements">Utilitário</option></select></label>
         <label class="f">Tipo de recompensa<select id="rwType"><option value="mixed">Variada</option><option value="coins">Somente moedas</option><option value="consumables">Consumíveis</option><option value="magic">Itens mágicos</option><option value="mundane">Tesouro e objetos</option></select></label>
         <label class="f">Raridade máxima<select id="rwRarity"><option value="common">Comum</option><option value="uncommon" selected>Incomum</option><option value="rare">Raro</option><option value="veryrare">Muito raro</option><option value="legendary">Lendário</option></select></label>
-        <label class="f reward-check"><input id="rwBoss" type="checkbox"> Tesouro de chefe (mais generoso)</label>
+        <label class="f reward-check"><input id="rwBoss" type="checkbox"> Tesouro especial (regra caseira)</label>
       </div>
       <div class="reward-actions"><button type="button" class="pri" id="rwGenerate">❄ Gerar recompensas</button><button type="button" id="rwAgain">↻ Gerar novamente</button><button type="button" id="rwCopy">Copiar resultado</button></div>
       <div id="rwResult" class="reward-result" aria-live="polite"><div class="reward-empty"><span>✻</span><b>Seu próximo tesouro aguarda.</b><small>Configure as opções e clique em “Gerar recompensas”.</small></div></div>
-      <p class="note reward-foot">O gerador seleciona somente itens já cadastrados na lista da aba Itens. A bolsa de ouro é a única exceção.</p>
+      <p class="note reward-foot">As moedas e a quantidade sugerida de itens mágicos seguem as tabelas de tesouro individual e de covil do Livro do Mestre 2024. O catálogo de itens mágicos será integrado em uma etapa seguinte; por enquanto, o gerador informa quantos itens mágicos o covil comporta, sem inventar um item oficial.</p>
     </div>
     <div class="panel" id="itens">
       <div class="hd"><h2>Compêndio de Itens</h2><span class="note" id="itCount" style="margin:0"></span></div>
@@ -3868,44 +3871,87 @@ if(i===K.length){i=0;rain(["🎲","🐉","❄","⚔️","🪄"],46,2200);flash("
 
 
 <script id="recompensas-counterplay-logic-76">(()=>{
-const $=id=>document.getElementById(id); const result=$('rwResult'); if(!result)return;
+const $=id=>document.getElementById(id), result=$('rwResult'); if(!result)return;
 const rarities=['common','uncommon','rare','veryrare','legendary'];
-let last='';
 const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
-function generate(){
-const nd=+$('rwNd').value, party=Math.max(1,Math.min(12,+$('rwParty').value||4)), type=$('rwType').value, maxR=$('rwRarity').value, boss=$('rwBoss').checked;
-const band=nd===0?0:nd===1?1:nd===5?2:nd===11?3:nd===17?4:5;
-const coinScale=[{gp:[1,5],pp:null},{gp:[5,20],pp:null},{gp:[15,60],pp:[0,1]},{gp:[50,150],pp:[0,3]},{gp:[150,400],pp:[1,8]},{gp:[400,1000],pp:[5,20]}];
-const scale=coinScale[band], gp=Math.round(rand(scale.gp[0],scale.gp[1])*party*(boss?1.5:1)), pp=scale.pp?Math.round(rand(scale.pp[0],scale.pp[1])*party*(boss?1.5:1)):0;
-const maxIndex=Math.max(0,rarities.indexOf(maxR));
-const candidates=typeof window.getRewardCandidates==='function'?window.getRewardCandidates(type,maxIndex):[];
-const itemCount=type==='coins'?0:rand(1,boss?4:2);
-const pool=candidates.slice(), items=[];
-for(let i=0;i<itemCount&&pool.length;i++){
-const index=rand(0,pool.length-1);
-items.push(pool.splice(index,1)[0]);
+const dice=n=>Array.from({length:n},()=>rand(1,6)).reduce((a,b)=>a+b,0);
+const fmt=n=>Math.round(n).toLocaleString('pt-BR');
+const themes={
+ arcana:{label:'Arcano',loot:'Pedras preciosas e itens mágicos de natureza mística ou esotérica.'},
+ armaments:{label:'Bélico',loot:'Moedas ou barras comerciais, além de itens mágicos úteis em batalha.'},
+ relics:{label:'Religioso',loot:'Objetos de arte e itens mágicos com origens ou propósitos religiosos.'},
+ implements:{label:'Utilitário',loot:'Moedas ou barras comerciais, além de itens mágicos úteis em situações gerais.'}
+};
+let last='';
+function rollIndividual(band){
+ if(band===0)return {amount:dice(3),unit:'PO',average:10,formula:'3d6 PO'};
+ if(band===5)return {amount:dice(2)*10,unit:'PO',average:90,formula:'2d8 × 10 PO',faces:8};
+ if(band===11)return {amount:(rand(1,10)+rand(1,10))*10,unit:'PL',average:110,formula:'2d10 × 10 PL'};
+ return {amount:(rand(1,8)+rand(1,8))*10,unit:'PO',average:90,formula:'2d8 × 10 PO'};
 }
-const coins=type==='mundane'?0:gp;
-const title=boss?'Tesouro de chefe':band>=4?'Tesouro de alto desafio':band>=2?'Recompensa de aventura':'Pequeno achado';
-const lines=[title,`Grupo: ${party} jogador(es) · Faixa de ND: ${$('rwNd').selectedOptions[0].text}`];
-if(coins)lines.push(`${coins.toLocaleString('pt-BR')} po${pp?` e ${pp.toLocaleString('pt-BR')} pp`:''}`);
-items.forEach(x=>lines.push(`${x.name} — ${x.desc}`));
-if(type==='magic'&&!items.length)lines.push('Nenhum item mágico está cadastrado na lista de Itens.');
-last=lines.join('\n');
-const itemRows=items.map(x=>`<li><b>${x.name}</b><small>${x.desc}</small></li>`).join('');
-const emptyMessage=type==='magic'&&!items.length
-?'<li><b>Nenhum item mágico disponível</b><small>Adicione itens mágicos à lista de Itens para que possam aparecer neste gerador.</small></li>'
-:type!=='coins'&&!items.length
-?'<li><b>Nenhum item encontrado</b><small>Não há itens da lista que correspondam a este tipo e à raridade selecionada.</small></li>':'';
-result.innerHTML=`<div class="reward-head"><h3>✻ ${title}</h3><span class="reward-pill">${party} jogadores · ND ${$('rwNd').selectedOptions[0].text}</span></div><ul class="reward-list">${coins?`<li><b>Bolsa de ouro</b><small>${coins.toLocaleString('pt-BR')} peças de ouro${pp?` e ${pp.toLocaleString('pt-BR')} peças de platina`:''}</small></li>`:''}${itemRows}${emptyMessage}</ul><div class="reward-total">${items.length} item(ns) selecionado(s) da lista${coins?' · bolsa de ouro incluída':''}${boss?' · bônus de chefe aplicado':''}</div>`;
+function rollLair(band){
+ if(band===0)return {amount:(rand(1,4)+rand(1,4))*100,unit:'PO',magic:Math.max(0,rand(1,4)-1),formula:'2d4 × 100 PO; 1d4 − 1 itens mágicos'};
+ if(band===5)return {amount:Array.from({length:8},()=>rand(1,10)).reduce((a,b)=>a+b,0)*100,unit:'PO',magic:rand(1,3),formula:'8d10 × 100 PO; 1d3 itens mágicos'};
+ if(band===11)return {amount:Array.from({length:8},()=>rand(1,8)).reduce((a,b)=>a+b,0)*1000,unit:'PO',magic:rand(1,4),formula:'8d8 × 1.000 PO; 1d4 itens mágicos'};
+ return {amount:Array.from({length:6},()=>rand(1,10)).reduce((a,b)=>a+b,0)*10000,unit:'PO',magic:rand(1,6),formula:'6d10 × 10.000 PO; 1d6 itens mágicos'};
+}
+function generate(){
+ const nd=+$('rwNd').value, source=$('rwSource').value, pref=$('rwPref').value, chosen=$('rwTheme').value;
+ const creatures=Math.max(1,Math.min(100,+$('rwCreatures').value||1));
+ const party=Math.max(1,Math.min(12,+$('rwParty').value||4));
+ const type=$('rwType').value, maxR=$('rwRarity').value, special=$('rwBoss').checked;
+ const band=nd<=0?0:nd<=5?5:nd<=11?11:17;
+ let mode=source;
+ if(pref==='none')mode='none';
+ if(pref==='individual'&&source==='lair')mode='individual';
+ let themeKey=chosen==='auto'?null:chosen;
+ if(!themeKey&&['arcana','armaments','relics','implements'].includes(pref))themeKey=pref;
+ if(!themeKey&&mode==='lair'&&pref==='any')themeKey=Object.keys(themes)[rand(0,3)];
+ let title=mode==='lair'?'Tesouro de covil':mode==='individual'?'Tesouro individual':mode==='shop'?'Estoque de loja':mode==='explore'?'Achado de exploração':'Sem tesouro';
+ let lines=[title, 'ND de referência: '+$('rwNd').selectedOptions[0].text, 'Criaturas: '+creatures];
+ let coinText='', magicCount=0, items=[];
+ if(mode==='none'){
+  lines.push('A preferência informada é “Nenhum”: não foi gerado tesouro.');
+ }else if(mode==='individual'){
+  const r=rollIndividual(band),total=r.amount*creatures;
+  coinText=fmt(total)+' '+r.unit;
+  lines.push('Tesouro individual: '+r.formula+(creatures>1?' × '+creatures+' criaturas':''));
+  lines.push('Total rolado: '+coinText);
+ }else if(mode==='lair'){
+  const r=rollLair(band); coinText=fmt(r.amount)+' '+r.unit; magicCount=r.magic;
+  lines.push('Tesouro de covil: '+r.formula);
+  lines.push('Tesouro monetário: '+coinText);
+  lines.push('Quantidade de itens mágicos sugerida: '+magicCount);
+  if(themeKey)lines.push('Tema '+themes[themeKey].label+': '+themes[themeKey].loot);
+  else lines.push('Tema: qualquer categoria, conforme a preferência da criatura.');
+  if(special)lines.push('Regra caseira: tesouro especial ativado; revise o resultado antes de concedê-lo.');
+ }else{
+  const maxIndex=Math.max(0,rarities.indexOf(maxR));
+  const candidates=typeof window.getRewardCandidates==='function'?window.getRewardCandidates(type,maxIndex):[];
+  const count=mode==='shop'?rand(3,7):rand(1,special?4:2), pool=candidates.slice();
+  for(let i=0;i<count&&pool.length;i++)items.push(pool.splice(rand(0,pool.length-1),1)[0]);
+  if(mode==='explore')lines.push('Achado narrativo: examine o local e adapte a quantidade e o valor ao contexto.');
+  if(mode==='shop')lines.push('Estoque comum: itens abaixo são mercadorias disponíveis, não um tesouro encontrado.');
+  items.forEach(x=>lines.push(x.name+' — '+x.desc));
+ }
+ const itemRows=items.map(x=>'<li><b>'+x.name+'</b><small>'+x.desc+'</small></li>').join('');
+ const extra=mode==='lair'&&magicCount
+  ?'<li><b>'+magicCount+' item(ns) mágico(s) a determinar</b><small>Quantidade sugerida pela tabela oficial de tesouro de covil. O catálogo mágico ainda será integrado.</small></li>':'';
+ const themeCard=themeKey&&mode==='lair'?'<li><b>Tema: '+themes[themeKey].label+'</b><small>'+themes[themeKey].loot+'</small></li>':'';
+ const empty=mode==='shop'||mode==='explore'?(!items.length?'<li><b>Nenhum item da lista corresponde aos filtros.</b></li>':''):'';
+ const preferenceText=pref==='any'?'Qualquer':pref==='individual'?'Individual':pref==='none'?'Nenhum':themes[pref].label;
+ const meta='<div class="reward-head"><h3>✻ '+title+'</h3><span class="reward-pill">ND '+$('rwNd').selectedOptions[0].text+' · '+creatures+' criatura(s)</span></div>';
+ const summary=mode==='none'?'Nenhum tesouro':coinText?coinText:(items.length+' mercadoria(s)/objeto(s)');
+ result.innerHTML=meta+'<ul class="reward-list">'+(coinText?'<li><b>Moedas</b><small>'+coinText+'</small></li>':'')+themeCard+extra+itemRows+empty+(mode==='none'?'<li><b>Preferência: Nenhum</b><small>O livro indica que qualquer tesouro encontrado seria incidental.</small></li>':'')+'</ul><div class="reward-total">'+summary+' · Preferência: '+preferenceText+(special?' · regra caseira ativada':'')+'</div>';
+ last=lines.join('\n');
 }
 $('rwGenerate').addEventListener('click',generate);
 $('rwAgain').addEventListener('click',generate);
 $('rwCopy').addEventListener('click',async()=>{
-if(!last)generate();
-try{await navigator.clipboard.writeText(last)}
-catch(e){const ta=document.createElement('textarea');ta.value=last;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
-$('rwCopy').textContent='Copiado!';setTimeout(()=>$('rwCopy').textContent='Copiar resultado',1400);
+ if(!last)generate();
+ try{await navigator.clipboard.writeText(last)}
+ catch(e){const ta=document.createElement('textarea');ta.value=last;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+ $('rwCopy').textContent='Copiado!';setTimeout(()=>$('rwCopy').textContent='Copiar resultado',1400);
 });
 })();</script>
 
