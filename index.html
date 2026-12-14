@@ -379,6 +379,7 @@ body .panel{transition:box-shadow .3s}body .panel:hover{box-shadow:0 20px 42px -
       <p class="note">Gere tesouros individuais ou de covil com as tabelas do Livro do Mestre 2024. Para exploração e lojas, use os resultados como ponto de partida. Preferências de tesouro seguem as categorias do Livro dos Monstros.</p>
       <div class="reward-controls">
         <label class="f">ND da criatura/líder<select id="rwNd"><option value="0">0–4</option><option value="5" selected>5–10</option><option value="11">11–16</option><option value="17">17+</option></select></label>
+        <label class="f">Criatura (opcional)<input id="rwMonster" type="text" maxlength="80" placeholder="Ex.: dragão vermelho"></label>
         <label class="f">Origem do tesouro<select id="rwSource"><option value="individual">Criatura individual</option><option value="lair">Covil / grande tesouro</option><option value="explore">Exploração / baú</option><option value="shop">Loja / penhor</option></select></label>
         <label class="f">Quantidade de criaturas<input id="rwCreatures" type="number" min="1" max="100" value="1"></label>
         <label class="f">Preferência da criatura<select id="rwPref"><option value="any">Qualquer (Any)</option><option value="individual">Individual</option><option value="none">Nenhum</option><option value="arcana">Arcano</option><option value="armaments">Bélico</option><option value="relics">Religioso</option><option value="implements">Utilitário</option></select></label>
@@ -3924,6 +3925,7 @@ function rollLair(band){
 }
 function generate(){
  const nd=+$('rwNd').value, source=$('rwSource').value, pref=$('rwPref').value, chosen=$('rwTheme').value;
+ const monster=String($('rwMonster').value||'').trim();
  const creatures=Math.max(1,Math.min(100,+$('rwCreatures').value||1));
   const type=$('rwType').value, maxR=$('rwRarity').value, special=$('rwBoss').checked;
  const band=nd<=0?0:nd<=5?5:nd<=11?11:17;
@@ -3935,6 +3937,7 @@ function generate(){
  if(!themeKey&&mode==='lair'&&pref==='any')themeKey=Object.keys(themes)[rand(0,3)];
  let title=mode==='lair'?'Tesouro de covil':mode==='individual'?'Tesouro individual':mode==='shop'?'Estoque de loja':mode==='explore'?'Achado de exploração':'Sem tesouro';
  let lines=[title, 'ND de referência: '+$('rwNd').selectedOptions[0].text, 'Criaturas: '+creatures];
+ if(monster)lines.push('Criatura: '+monster);
  let coinText='', magicCount=0, items=[];
  if(mode==='none'){
   lines.push('A preferência informada é “Nenhum”: não foi gerado tesouro.');
@@ -3967,7 +3970,7 @@ function generate(){
  const themeCard=themeKey&&mode==='lair'?'<li><b>Tema: '+themes[themeKey].label+'</b><small>'+themes[themeKey].loot+'</small></li>':'';
  const empty=mode==='shop'||mode==='explore'?(!items.length?'<li><b>Nenhum item da lista corresponde aos filtros.</b></li>':''):'';
  const preferenceText=pref==='any'?'Qualquer':pref==='individual'?'Individual':pref==='none'?'Nenhum':themes[pref].label;
- const meta='<div class="reward-head"><h3>✻ '+title+'</h3><span class="reward-pill">ND '+$('rwNd').selectedOptions[0].text+' · '+creatures+' criatura(s)</span></div>';
+ const meta='<div class="reward-head"><h3>✻ '+title+'</h3><span class="reward-pill">ND '+$('rwNd').selectedOptions[0].text+' · '+creatures+' criatura(s)</span></div>'+(monster?'<p class="note">Criatura informada: '+monster.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</p>':'');
  const summary=mode==='none'?'Nenhum tesouro':coinText?coinText:(items.length+' mercadoria(s)/objeto(s)');
  result.innerHTML=meta+'<ul class="reward-list">'+(coinText?'<li><b>Moedas</b><small>'+coinText+'</small></li>':'')+themeCard+extra+itemRows+empty+(mode==='none'?'<li><b>Preferência: Nenhum</b><small>O livro indica que qualquer tesouro encontrado seria incidental.</small></li>':'')+'</ul><div class="reward-total">'+summary+' · Preferência: '+preferenceText+(special?' · regra caseira ativada':'')+'</div>';
  last=lines.join('\n');
