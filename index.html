@@ -3874,7 +3874,7 @@ if(i===K.length){i=0;rain(["🎲","🐉","❄","⚔️","🪄"],46,2200);flash("
 const $=id=>document.getElementById(id), result=$('rwResult'); if(!result)return;
 const rarities=['common','uncommon','rare','veryrare','legendary'];
 const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
-const dice=n=>Array.from({length:n},()=>rand(1,6)).reduce((a,b)=>a+b,0);
+const dice=(n,faces)=>Array.from({length:n},()=>rand(1,faces)).reduce((a,b)=>a+b,0);
 const fmt=n=>Math.round(n).toLocaleString('pt-BR');
 const themes={
  arcana:{label:'Arcano',loot:'Pedras preciosas e itens mágicos de natureza mística ou esotérica.'},
@@ -3884,10 +3884,10 @@ const themes={
 };
 let last='';
 function rollIndividual(band){
- if(band===0)return {amount:dice(3),unit:'PO',average:10,formula:'3d6 PO'};
- if(band===5)return {amount:dice(2)*10,unit:'PO',average:90,formula:'2d8 × 10 PO',faces:8};
+ if(band===0)return {amount:dice(3,6),unit:'PO',average:10,formula:'3d6 PO'};
+ if(band===5)return {amount:dice(2,8)*10,unit:'PO',average:90,formula:'2d8 × 10 PO'};
  if(band===11)return {amount:(rand(1,10)+rand(1,10))*10,unit:'PL',average:110,formula:'2d10 × 10 PL'};
- return {amount:(rand(1,8)+rand(1,8))*10,unit:'PO',average:90,formula:'2d8 × 10 PO'};
+ return {amount:dice(2,8)*100,unit:'PL',average:900,formula:'2d8 × 100 PL'};
 }
 function rollLair(band){
  if(band===0)return {amount:(rand(1,4)+rand(1,4))*100,unit:'PO',magic:Math.max(0,rand(1,4)-1),formula:'2d4 × 100 PO; 1d4 − 1 itens mágicos'};
@@ -3898,8 +3898,7 @@ function rollLair(band){
 function generate(){
  const nd=+$('rwNd').value, source=$('rwSource').value, pref=$('rwPref').value, chosen=$('rwTheme').value;
  const creatures=Math.max(1,Math.min(100,+$('rwCreatures').value||1));
- const party=Math.max(1,Math.min(12,+$('rwParty').value||4));
- const type=$('rwType').value, maxR=$('rwRarity').value, special=$('rwBoss').checked;
+  const type=$('rwType').value, maxR=$('rwRarity').value, special=$('rwBoss').checked;
  const band=nd<=0?0:nd<=5?5:nd<=11?11:17;
  let mode=source;
  if(pref==='none')mode='none';
@@ -3927,8 +3926,8 @@ function generate(){
   if(special)lines.push('Regra caseira: tesouro especial ativado; revise o resultado antes de concedê-lo.');
  }else{
   const maxIndex=Math.max(0,rarities.indexOf(maxR));
-  const candidates=typeof window.getRewardCandidates==='function'?window.getRewardCandidates(type,maxIndex):[];
-  const count=mode==='shop'?rand(3,7):rand(1,special?4:2), pool=candidates.slice();
+  const candidates=type==='coins'?[]:(typeof window.getRewardCandidates==='function'?window.getRewardCandidates(type,maxIndex):[]);
+  const count=type==='coins'?0:(mode==='shop'?rand(3,7):rand(1,special?4:2)), pool=candidates.slice();
   for(let i=0;i<count&&pool.length;i++)items.push(pool.splice(rand(0,pool.length-1),1)[0]);
   if(mode==='explore')lines.push('Achado narrativo: examine o local e adapte a quantidade e o valor ao contexto.');
   if(mode==='shop')lines.push('Estoque comum: itens abaixo são mercadorias disponíveis, não um tesouro encontrado.');
