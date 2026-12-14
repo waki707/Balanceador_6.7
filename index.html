@@ -3912,6 +3912,10 @@ const MM24={
  'bandido ludibriador':{individual:false,hoard:'relics'},
  'bandido rei do crime':{individual:false,hoard:'relics'},
  'banshee':{individual:false,hoard:'any'},
+ 'diabo farpado':{individual:false,hoard:'any'},
+ 'bico de machado':{individual:true,hoard:'unknown'},
+ 'bico de machado gigante':{individual:true,hoard:'unknown'},
+ 'observador':{individual:true,hoard:'unknown'},
  'barigura':{individual:false,hoard:'any'},
  'behir':{individual:false,hoard:'arcana'},
  'berserker':{individual:false,hoard:'relics'},
@@ -3954,6 +3958,10 @@ const MM24={
  'horror gancho':{individual:false,hoard:'relics'},
  'incubo':{individual:false,hoard:'none'},
  'espreitador invisivel':{individual:false,hoard:'any'},
+ 'esfinge das maravilhas':{individual:true,hoard:'implements'},
+ 'esfinge do conhecimento':{individual:true,hoard:'implements'},
+ 'esfinge do valor':{individual:true,hoard:'implements'},
+ 'esfinge dos segredos':{individual:true,hoard:'implements'},
  'lamia':{individual:false,hoard:'none'},
  'larva':{individual:false,hoard:'none'},
  'lemure':{individual:false,hoard:'arcana'},
@@ -4089,7 +4097,7 @@ function fillMonster(b){
  }
 }
 const searchEls=['rwCreatureSearch','rwCreatureType','rwCreatureCR','rwCreatureHab','rwCreatureEdition'].map($);
-let shownRows=[];
+let shownRows=[],allRows=[];
 function initCreatureSearch(){
  if(typeof BEST==='undefined'||!Array.isArray(BEST)){ $('rwCreatureHint').textContent='A base do bestiário não ficou disponível nesta tela.';return}
  const ty=$('rwCreatureType'),cr=$('rwCreatureCR'),hab=$('rwCreatureHab');
@@ -4101,10 +4109,11 @@ function initCreatureSearch(){
   const q=norm($('rwCreatureSearch').value),type=ty.value,nd=cr.value,h=hab.value,ed=$('rwCreatureEdition').value;
   const active=!!(q||type||nd||h||ed!=='2024');
   if(!active){$('rwCreatureResults').style.display='none';$('rwCreatureResults').innerHTML='';return}
-  shownRows=BEST.filter(b=>(!q||norm(b[0]).includes(q))&&(type===''||String(b[3])===type)&&(nd===''||b[1]===nd)&&(h===''||!!(b[4]&(1<<Number(h))))&&(ed==='all'||b[2]===ed)).slice(0,80);
+  allRows=BEST.filter(b=>(!q||norm(b[0]).includes(q))&&(type===''||String(b[3])===type)&&(nd===''||b[1]===nd)&&(h===''||!!(b[4]&(1<<Number(h))))&&(ed==='all'||b[2]===ed));
+  shownRows=allRows.slice(0,100);
   $('rwCreatureResults').style.display='grid';
-  $('rwCreatureResults').innerHTML=shownRows.slice(0,40).map((b,i)=>'<li><div class="nm"><b>'+esc(b[0])+'</b><small class="meta">ND '+esc(b[1])+' · '+esc(b[2])+' · '+esc(typeof TYPES!=='undefined'?TYPES[b[3]]:'Criatura')+'</small></div><button type="button" class="add-go" data-rw-mon="'+i+'">Selecionar</button></li>').join('')||'<li>Nenhuma criatura encontrada.</li>';
-  $('rwCreatureHint').textContent=shownRows.length>40?'Mostrando 40 resultados. Refine a pesquisa para encontrar outras criaturas.':'Resultados da mesma base usada pelo pesquisador do Balanceador.';
+  $('rwCreatureResults').innerHTML=shownRows.map((b,i)=>'<li><div class="nm"><b>'+esc(b[0])+'</b><small class="meta">ND '+esc(b[1])+' · '+esc(b[2])+' · '+esc(typeof TYPES!=='undefined'?TYPES[b[3]]:'Criatura')+'</small></div><button type="button" class="add-go" data-rw-mon="'+i+'">Selecionar</button></li>').join('')||'<li>Nenhuma criatura encontrada.</li>';
+  $('rwCreatureHint').textContent=allRows.length>100?'Mostrando 100 resultados. Refine a pesquisa para encontrar outras criaturas.':'Resultados da mesma base usada pelo pesquisador do Balanceador.';
  };
  searchEls.forEach(el=>el&&el.addEventListener(el.id==='rwCreatureSearch'?'input':'change',render));
  $('rwCreatureResults').addEventListener('click',e=>{
@@ -4187,7 +4196,10 @@ function generate(){
   else lines.push('Composição: mista');
   items.forEach(x=>lines.push(x.kind+': '+x.name+' — '+fmt(x.value)+' PO'));
   if(remaining>0.009)lines.push('Saldo em moedas: '+fmt(remaining)+' PO equivalentes');
-  if(mode==='explore')note='Baú de exploração: a tabela de covil foi usada como referência de valor; a composição é uma adaptação do gerador.';
+  if(mode==='explore'){
+   note='Baú de exploração: a tabela de covil foi usada como referência de valor; a composição é uma adaptação do gerador.';
+   if(extra){const pool=trinkets.slice(),n=rand(1,3);for(let i=0;i<n&&pool.length;i++)items.push({...pool.splice(rand(0,pool.length-1),1)[0],kind:'Bugiganga extra'});}
+  }
   if(mode==='individual'&&individual&&hoard!=='none'&&hoard!=='unknown')note='A criatura também tem uma preferência de covil; selecione “Tesouro de covil” se a recompensa vier do esconderijo, em vez dos pertences individuais.';
   if(hoard==='unknown')note=(note?note+' ':'')+'O perfil de covil não foi mapeado automaticamente; a composição pode ser ajustada manualmente.';
  }else{
