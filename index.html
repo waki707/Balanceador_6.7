@@ -378,19 +378,35 @@ body .panel{transition:box-shadow .3s}body .panel:hover{box-shadow:0 20px 42px -
       <div class="hd"><h2>Gerador de Recompensas</h2><span class="note" style="margin:0">Tesouros para suas aventuras</span></div>
       <p class="note">Gere tesouros individuais ou de covil com as tabelas do Livro do Mestre 2024. Para exploração e lojas, use os resultados como ponto de partida. Preferências de tesouro seguem as categorias do Livro dos Monstros.</p>
       <div class="reward-controls">
+        <div class="finder" style="grid-column:1/-1">
+          <label class="f">Pesquisar criatura no mesmo bestiário do Balanceador
+            <input id="rwCreatureSearch" type="search" placeholder="Ex.: abolete, dragão, goblin…" autocomplete="off">
+          </label>
+          <details class="filters">
+            <summary>Filtros de criatura</summary>
+            <div class="fgrid">
+              <label class="f">Tipo<select id="rwCreatureType"><option value="">Todos os tipos</option></select></label>
+              <label class="f">ND<select id="rwCreatureCR"><option value="">Todos os ND</option></select></label>
+              <label class="f">Bioma<select id="rwCreatureHab"><option value="">Todos os biomas</option></select></label>
+              <label class="f">Ficha<select id="rwCreatureEdition"><option value="2024" selected>Original 2024</option><option value="2014">Original 2014</option><option value="all">Todas as fichas</option></select></label>
+            </div>
+          </details>
+          <ul class="recl" id="rwCreatureResults" style="max-height:240px;overflow:auto;display:none"></ul>
+          <p class="note" id="rwCreatureHint">A pesquisa usa a mesma base e os mesmos filtros do bestiário da aba de encontros. Ao selecionar uma criatura, o ND e os dados de tesouro reconhecidos são preenchidos automaticamente.</p>
+          <p class="note" id="rwProfileNote" aria-live="polite"></p>
+        </div>
         <label class="f">ND da criatura/líder<select id="rwNd"><option value="0">0–4</option><option value="5" selected>5–10</option><option value="11">11–16</option><option value="17">17+</option></select></label>
-        <label class="f">Criatura (opcional)<input id="rwMonster" type="text" maxlength="80" placeholder="Ex.: dragão vermelho"></label>
-        <label class="f">Origem do tesouro<select id="rwSource"><option value="individual">Criatura individual</option><option value="lair">Covil / grande tesouro</option><option value="explore">Exploração / baú</option><option value="shop">Loja / penhor</option></select></label>
+        <label class="f">Criatura selecionada / personalizada<input id="rwMonster" type="text" maxlength="100" placeholder="Selecione acima ou digite um nome"></label>
+        <label class="f">Origem do tesouro<select id="rwSource"><option value="auto" selected>Automática pelo perfil</option><option value="individual">Tesouro individual</option><option value="lair">Tesouro de covil</option><option value="explore">Exploração / baú</option><option value="shop">Loja / penhor</option></select></label>
         <label class="f">Quantidade de criaturas<input id="rwCreatures" type="number" min="1" max="100" value="1"></label>
-        <label class="f">Preferência da criatura<select id="rwPref"><option value="any">Qualquer (Any)</option><option value="individual">Individual</option><option value="none">Nenhum</option><option value="arcana">Arcano</option><option value="armaments">Bélico</option><option value="relics">Religioso</option><option value="implements">Utilitário</option></select></label>
-        <label class="f">Tema do tesouro<select id="rwTheme"><option value="auto">Automático / aleatório</option><option value="arcana">Arcano</option><option value="armaments">Bélico</option><option value="relics">Religioso</option><option value="implements">Utilitário</option></select></label>
-        <label class="f">Tipo de recompensa<select id="rwType"><option value="mixed">Variada</option><option value="coins">Somente moedas</option><option value="consumables">Consumíveis</option><option value="magic">Itens mágicos</option><option value="mundane">Tesouro e objetos</option><option value="trinkets">Bugigangas (sem impacto em combate)</option></select></label>
-        <label class="f">Raridade máxima<select id="rwRarity"><option value="common">Comum</option><option value="uncommon" selected>Incomum</option><option value="rare">Raro</option><option value="veryrare">Muito raro</option><option value="legendary">Lendário</option></select></label>
-        <label class="f reward-check"><input id="rwBoss" type="checkbox"> Mais itens em exploração/loja (caseiro)</label>
+        <label class="f reward-check"><input id="rwIndividual" type="checkbox"> O perfil inclui tesouro individual</label>
+        <label class="f">Perfil de covil<select id="rwHoard"><option value="unknown">Não informado / não mapeado</option><option value="none">Nenhum (achados incidentais)</option><option value="any">Qualquer tipo de tesouro</option><option value="arcana">Arcano</option><option value="relics">Religioso</option><option value="implements">Utilitário</option></select></label>
+        <label class="f">Composição<select id="rwComposition"><option value="auto" selected>Automática pelo perfil</option><option value="coins">Moedas e barras</option><option value="goods">Bens comerciais</option><option value="gems">Pedras preciosas</option><option value="art">Objetos de arte</option><option value="mixed">Misto</option></select></label>
+        <label class="f reward-check"><input id="rwBoss" type="checkbox"> Mais objetos em exploração/loja (caseiro)</label>
       </div>
       <div class="reward-actions"><button type="button" class="pri" id="rwGenerate">❄ Gerar recompensas</button><button type="button" id="rwAgain">↻ Gerar novamente</button><button type="button" id="rwCopy">Copiar resultado</button></div>
       <div id="rwResult" class="reward-result" aria-live="polite"><div class="reward-empty"><span>✻</span><b>Seu próximo tesouro aguarda.</b><small>Configure as opções e clique em “Gerar recompensas”.</small></div></div>
-      <p class="note reward-foot">As moedas e a quantidade sugerida de itens mágicos seguem as tabelas de tesouro individual e de covil do Livro do Mestre 2024. O catálogo de itens mágicos será integrado em uma etapa seguinte; por enquanto, o gerador informa quantos itens mágicos o covil comporta, sem inventar um item oficial.</p>
+      <p class="note reward-foot">As quantias-base seguem as tabelas de tesouro individual e de covil do Livro do Mestre 2024. A composição em gemas, objetos de arte e mercadorias usa os valores do capítulo de Tesouro; a distribuição entre categorias é uma opção de geração caseira. Este gerador prioriza recompensas não voltadas a combate.</p>
     </div>
     <div class="panel" id="itens">
       <div class="hd"><h2>Compêndio de Itens</h2><span class="note" id="itCount" style="margin:0"></span></div>
@@ -3873,109 +3889,321 @@ if(i===K.length){i=0;rain(["🎲","🐉","❄","⚔️","🪄"],46,2200);flash("
 
 <script id="recompensas-counterplay-logic-76">(()=>{
 const $=id=>document.getElementById(id), result=$('rwResult'); if(!result)return;
-const rarities=['common','uncommon','rare','veryrare','legendary'];
 const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rand(0,a.length-1)];
 const dice=(n,faces)=>Array.from({length:n},()=>rand(1,faces)).reduce((a,b)=>a+b,0);
 const fmt=n=>Math.round(n).toLocaleString('pt-BR');
-const themes={
- arcana:{label:'Arcano',loot:'Pedras preciosas e itens mágicos de natureza mística ou esotérica.'},
- armaments:{label:'Bélico',loot:'Moedas ou barras comerciais, além de itens mágicos úteis em batalha.'},
- relics:{label:'Religioso',loot:'Objetos de arte e itens mágicos com origens ou propósitos religiosos.'},
- implements:{label:'Utilitário',loot:'Moedas ou barras comerciais, além de itens mágicos úteis em situações gerais.'}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const parseCR=v=>{const s=String(v||'0');if(s.includes('/')){const [a,b]=s.split('/').map(Number);return b?a/b:0}return Number(s)||0};
+const bandForCR=v=>{const n=parseCR(v);return n<=4?0:n<=10?5:n<=16?11:17};
+const bands={0:'0–4',5:'5–10',11:'11–16',17:'17+'};
+const MM24={
+ 'aarakocra aeromante':{individual:true,hoard:'implements'},
+ 'aarakocra escaramucador':{individual:true,hoard:'implements'},
+ 'abolete':{individual:false,hoard:'relics'},
+ 'ankheg':{individual:false,hoard:'arcana'},
+ 'arcanaloth':{individual:false,hoard:'arcana'},
+ 'arquimegera':{individual:true,hoard:'implements'},
+ 'assassino':{individual:false,hoard:'none'},
+ 'balor':{individual:false,hoard:'any'},
+ 'bandido':{individual:false,hoard:'relics'},
+ 'bandido capitao':{individual:false,hoard:'relics'},
+ 'bandido ludibriador':{individual:false,hoard:'relics'},
+ 'bandido rei do crime':{individual:false,hoard:'relics'},
+ 'banshee':{individual:false,hoard:'any'},
+ 'barigura':{individual:false,hoard:'any'},
+ 'behir':{individual:false,hoard:'arcana'},
+ 'berserker':{individual:false,hoard:'relics'},
+ 'berserker comandante':{individual:false,hoard:'relics'},
+ 'bulete':{individual:true,hoard:'implements'},
+ 'bulete filhote':{individual:true,hoard:'implements'},
+ 'batraquiano combatente':{individual:false,hoard:'relics'},
+ 'batraquiano sabio do brejo':{individual:false,hoard:'relics'},
+ 'cambiao':{individual:false,hoard:'none'},
+ 'centauro soldado':{individual:false,hoard:'implements'},
+ 'centauro zelador':{individual:false,hoard:'implements'},
+ 'diabo das correntes':{individual:false,hoard:'relics'},
+ 'mantor':{individual:false,hoard:'arcana'},
+ 'couatl':{individual:false,hoard:'none'},
+ 'garra rastejante':{individual:true,hoard:'relics'},
+ 'ciclope oraculo':{individual:false,hoard:'implements'},
+ 'ciclope sentinela':{individual:false,hoard:'implements'},
+ 'tirano da morte':{individual:false,hoard:'arcana'},
+ 'demilich':{individual:false,hoard:'relics'},
+ 'deva':{individual:false,hoard:'none'},
+ 'djinni':{individual:true,hoard:'none'},
+ 'druida':{individual:false,hoard:'any'},
+ 'gigante do fogo':{individual:false,hoard:'arcana'},
+ 'flunf':{individual:false,hoard:'any'},
+ 'gigante do gelo':{individual:false,hoard:'none'},
+ 'cubo gelatinoso':{individual:false,hoard:'any'},
+ 'carnecal':{individual:false,hoard:'any'},
+ 'carnecal evocador do tumulo':{individual:false,hoard:'any'},
+ 'fantasma':{individual:false,hoard:'any'},
+ 'githyanki cavaleiro':{individual:true,hoard:'arcana'},
+ 'githyanki combatente':{individual:true,hoard:'arcana'},
+ 'githyanki dracomante':{individual:true,hoard:'arcana'},
+ 'limo cinzento':{individual:false,hoard:'arcana'},
+ 'megera verde':{individual:false,hoard:'none'},
+ 'grell':{individual:false,hoard:'any'},
+ 'meio dragao':{individual:false,hoard:'any'},
+ 'hobgoblin capitao':{individual:false,hoard:'none'},
+ 'hobgoblin combatente':{individual:false,hoard:'none'},
+ 'hobgoblin senhor da guerra':{individual:false,hoard:'none'},
+ 'horror gancho':{individual:false,hoard:'relics'},
+ 'incubo':{individual:false,hoard:'none'},
+ 'espreitador invisivel':{individual:false,hoard:'any'},
+ 'lamia':{individual:false,hoard:'none'},
+ 'larva':{individual:false,hoard:'none'},
+ 'lemure':{individual:false,hoard:'arcana'},
+ 'medusa':{individual:false,hoard:'none'},
+ 'sereiano escaramucador':{individual:false,hoard:'any'},
+ 'modron duodrone':{individual:false,hoard:'relics'},
+ 'modron monodrone':{individual:false,hoard:'relics'},
+ 'modron pentadrone':{individual:false,hoard:'relics'},
+ 'modron quadrone':{individual:false,hoard:'relics'},
+ 'modron tridrone':{individual:false,hoard:'relics'},
+ 'nalfeshnee':{individual:false,hoard:'arcana'},
+ 'megera da noite':{individual:false,hoard:'none'},
+ 'nycaloth':{individual:false,hoard:'none'},
+ 'urso coruja':{individual:false,hoard:'none'},
+ 'pegaso':{individual:true,hoard:'implements'},
+ 'aranha planar':{individual:true,hoard:'none'},
+ 'pirata':{individual:false,hoard:'relics'},
+ 'pirata capitao':{individual:false,hoard:'relics'},
+ 'pirata almirante':{individual:false,hoard:'relics'},
+ 'pixie':{individual:false,hoard:'relics'},
+ 'pixie das maravilhas':{individual:false,hoard:'relics'},
+ 'verme purpura':{individual:false,hoard:'none'},
+ 'rakshasa':{individual:false,hoard:'relics'},
+ 'retornado':{individual:false,hoard:'any'},
+ 'satiro':{individual:false,hoard:'none'},
+ 'megera do mar':{individual:false,hoard:'none'},
+ 'sombra':{individual:false,hoard:'none'},
+ 'demonio das sombras':{individual:false,hoard:'any'},
+ 'monte verderrante':{individual:false,hoard:'none'},
+ 'egide protetor':{individual:false,hoard:'arcana'},
+ 'espectador':{individual:false,hoard:'none'},
+ 'espiao':{individual:false,hoard:'none'},
+ 'diabo espinhado':{individual:false,hoard:'arcana'},
+ 'gigante da pedra':{individual:false,hoard:'none'},
+ 'valentao':{individual:false,hoard:'none'},
+ 'ultroloth':{individual:false,hoard:'none'},
+ 'elemental da agua':{individual:false,hoard:'none'},
+ 'inumano':{individual:false,hoard:'none'},
+ 'fogo fatuo':{individual:false,hoard:'none'},
+ 'worg':{individual:false,hoard:'none'},
+ 'wyvern':{individual:false,hoard:'any'},
+ 'xorn':{individual:false,hoard:'any'},
+ 'yeti':{individual:false,hoard:'none'}
 };
-let last='';
-const trinkets=[
- {name:'Moeda com um furo quadrado',desc:'Uma moeda antiga perfurada de modo perfeitamente quadrado. Valor sugerido: 2 pp.',kind:'Mundana'},
- {name:'Miniatura de navio em garrafa',desc:'O navio parece mudar de posição quando ninguém olha. Valor sugerido: 8 po.',kind:'Mundana'},
- {name:'Mapa sem nomes',desc:'Mostra um litoral desconhecido, mas não possui escala nem indicações. Valor sugerido: 5 po.',kind:'Mundana'},
- {name:'Medalhão com retrato apagado',desc:'O rosto foi raspado com cuidado; o verso traz uma data. Valor sugerido: 3 po.',kind:'Mundana'},
- {name:'Caixinha de música emperrada',desc:'Toca apenas quatro notas antes de parar. Valor sugerido: 7 po.',kind:'Mundana'},
- {name:'Dente de animal polido',desc:'Tem um pequeno símbolo gravado na raiz. Valor sugerido: 5 pp.',kind:'Mundana'},
- {name:'Lente de vidro azul',desc:'Colorida e levemente irregular; pode pertencer a um instrumento antigo. Valor sugerido: 1 po.',kind:'Mundana'},
- {name:'Baralho incompleto',desc:'Faltam duas cartas; as restantes têm ilustrações de lugares. Valor sugerido: 4 po.',kind:'Mundana'},
- {name:'Chave sem fechadura',desc:'Uma chave de bronze com cabo em forma de folha. Valor sugerido: 1 po.',kind:'Mundana'},
- {name:'Dedal de prata amassado',desc:'Tem iniciais gravadas no interior. Valor sugerido: 8 pp.',kind:'Mundana'},
- {name:'Pena que muda de cor',desc:'Uma pena comum que alterna lentamente entre três tons suaves. Efeito apenas visual; valor sugerido: 10 po.',kind:'Mágica · cosmética'},
- {name:'Botão de luz morna',desc:'Ao ser pressionado, brilha como uma vela por um minuto. Não ilumina além de 1,5 m. Valor sugerido: 15 po.',kind:'Mágica · cosmética'},
- {name:'Fita de ecos',desc:'Uma vez por dia, repete em sussurro as últimas três palavras ditas perto dela. Não transmite mensagens novas. Valor sugerido: 20 po.',kind:'Mágica · narrativa'},
- {name:'Ampulheta ascendente',desc:'Por um minuto, a areia cai para cima; não mede o tempo com precisão. Valor sugerido: 15 po.',kind:'Mágica · cosmética'},
- {name:'Espelho de céu noturno',desc:'À noite, reflete um céu estrelado mesmo sob teto fechado. Não revela locais nem criaturas. Valor sugerido: 25 po.',kind:'Mágica · cosmética'},
- {name:'Sino sem badalo',desc:'Quando tocado, produz uma nota baixa que só é audível a poucos passos. Valor sugerido: 10 po.',kind:'Mágica · narrativa'},
- {name:'Botija de cheiro de chuva',desc:'Ao abrir, libera por alguns segundos o aroma de terra molhada. Valor sugerido: 8 po.',kind:'Mágica · cosmética'},
- {name:'Pedra de bolso aconchegante',desc:'Permanece morna ou fria conforme a estação, sem aquecer ou resfriar objetos. Valor sugerido: 12 po.',kind:'Mágica · cosmética'},
- {name:'Tinta de constelações',desc:'A escrita brilha fracamente por alguns minutos e depois desaparece. Não é visível a distância. Valor sugerido: 18 po.',kind:'Mágica · narrativa'},
- {name:'Dedal de aplausos',desc:'Quando colocado sobre uma mesa, produz um pequeno aplauso ao receber uma batida. Valor sugerido: 10 po.',kind:'Mágica · narrativa'},
- {name:'Fio que nunca embaraça',desc:'Um carretel de 3 m que se enrola sozinho; não suporta peso nem funciona como corda. Valor sugerido: 15 po.',kind:'Mágica · utilitária menor'},
- {name:'Flor de papel eterna',desc:'Uma flor dobrada que nunca perde a cor nem se desfaz com água comum. Valor sugerido: 12 po.',kind:'Mágica · cosmética'},
- {name:'Moeda que gira sozinha',desc:'Uma vez por dia, gira por alguns segundos e cai aleatoriamente. Não prevê resultados. Valor sugerido: 10 po.',kind:'Mágica · narrativa'},
- {name:'Pincel de assinaturas',desc:'Assina sempre com uma pequena espiral decorativa após o nome. Não imita caligrafia alheia. Valor sugerido: 15 po.',kind:'Mágica · cosmética'}
+const gems=[
+ {v:10,n:['Ágata listrada','Azurita','Hematita','Jaspe','Ônix','Quartzo','Turquesa']},
+ {v:50,n:['Calcedônia','Citrino','Cornalina','Crisoprásio','Heliotrópio','Sardônica']},
+ {v:100,n:['Âmbar','Ametista','Azeviche','Coral','Crisoberilo','Granada','Jade','Pérola']},
+ {v:500,n:['Água-marinha','Alexandrita','Espinela azul','Obsidiana','Peridoto','Pérola negra','Topázio','Turmalina']},
+ {v:1000,n:['Esmeralda','Opala','Opala de fogo','Opala negra','Rubi estrelado','Safira amarela','Safira azul','Safira estrela']},
+ {v:5000,n:['Diamante','Jacinto','Rubi','Safira negra']}
 ];
-
+const art=[
+ {v:25,n:['Jarro de prata','Estatueta de osso esculpido','Bracelete de ouro simples','Espelho de mão com moldura pintada','Lenço de seda bordado']},
+ {v:250,n:['Cálice de cobre trabalhado','Manto de seda bordado','Colar de prata com pedra colorida','Caixa musical ornamentada','Pequena tapeçaria de família']},
+ {v:750,n:['Cálice de prata com gemas','Harpa de madeira entalhada','Ídolo de ouro','Tiara com quatro gemas','Tornozeleira ornamentada']},
+ {v:2500,n:['Pintura antiga de mestre','Estatueta de marfim','Bracelete de ouro com gemas','Coroa de bronze trabalhada','Tabuleiro de jade']},
+ {v:7500,n:['Coroa de ouro ornamentada','Anel de platina com gema','Taça de ouro com esmeraldas','Estatueta de ouro com rubis','Caixa de joias com filigrana']}
+];
+const goods=[
+ {v:1,n:['Pacote de especiarias comuns','Saco de sal refinado','Lote de grãos selecionados']},
+ {v:2,n:['Pequeno fardo de farinha','Pacote de ervas secas','Lote de frutas conservadas']},
+ {v:3,n:['Caixa de cravos aromáticos','Pequeno barril de óleo']},
+ {v:5,n:['Rolo de linho','Lote de tecido simples']},
+ {v:10,n:['Fardo de seda','Caixa de especiarias raras']},
+ {v:15,n:['Lote de açafrão','Fardo de tecido fino']},
+ {v:50,n:['Pequeno lote de prata refinada','Caixa de porcelana comercial']},
+ {v:500,n:['Lote de platina pesada','Carregamento de seda de luxo']}
+];
+const bars=[
+ {v:10,n:['Barra comercial de prata (1 kg)']},
+ {v:25,n:['Barra comercial de prata (2,5 kg)']},
+ {v:250,n:['Barra comercial de ouro (2,5 kg)']}
+];
+const trinkets=[
+ {name:'Moeda com um furo quadrado',desc:'Uma moeda antiga perfurada de modo perfeitamente quadrado. Valor sugerido: 2 pp.',kind:'Mundana',value:0.2},
+ {name:'Miniatura de navio em garrafa',desc:'O navio parece mudar de posição quando ninguém olha. Valor sugerido: 8 po.',kind:'Mundana',value:8},
+ {name:'Mapa sem nomes',desc:'Mostra um litoral desconhecido, mas não possui escala nem indicações. Valor sugerido: 5 po.',kind:'Mundana',value:5},
+ {name:'Medalhão com retrato apagado',desc:'O rosto foi raspado com cuidado; o verso traz uma data. Valor sugerido: 3 po.',kind:'Mundana',value:3},
+ {name:'Caixinha de música emperrada',desc:'Toca apenas quatro notas antes de parar. Valor sugerido: 7 po.',kind:'Mundana',value:7},
+ {name:'Dente de animal polido',desc:'Tem um pequeno símbolo gravado na raiz. Valor sugerido: 5 pp.',kind:'Mundana',value:0.5},
+ {name:'Lente de vidro azul',desc:'Colorida e levemente irregular; pode pertencer a um instrumento antigo. Valor sugerido: 1 po.',kind:'Mundana',value:1},
+ {name:'Baralho incompleto',desc:'Faltam duas cartas; as restantes têm ilustrações de lugares. Valor sugerido: 4 po.',kind:'Mundana',value:4},
+ {name:'Chave sem fechadura',desc:'Uma chave de bronze com cabo em forma de folha. Valor sugerido: 1 po.',kind:'Mundana',value:1},
+ {name:'Dedal de prata amassado',desc:'Tem iniciais gravadas no interior. Valor sugerido: 8 pp.',kind:'Mundana',value:0.8},
+ {name:'Pena que muda de cor',desc:'Uma pena comum que alterna lentamente entre três tons suaves. Efeito apenas visual; valor sugerido: 10 po.',kind:'Mágica · cosmética',value:10},
+ {name:'Botão de luz morna',desc:'Ao ser pressionado, brilha como uma vela por um minuto. Não ilumina além de 1,5 m. Valor sugerido: 15 po.',kind:'Mágica · cosmética',value:15},
+ {name:'Fita de ecos',desc:'Uma vez por dia, repete em sussurro as últimas três palavras ditas perto dela. Não transmite mensagens novas. Valor sugerido: 20 po.',kind:'Mágica · narrativa',value:20},
+ {name:'Ampulheta ascendente',desc:'Por um minuto, a areia cai para cima; não mede o tempo com precisão. Valor sugerido: 15 po.',kind:'Mágica · cosmética',value:15},
+ {name:'Espelho de céu noturno',desc:'À noite, reflete um céu estrelado mesmo sob teto fechado. Não revela locais nem criaturas. Valor sugerido: 25 po.',kind:'Mágica · cosmética',value:25},
+ {name:'Sino sem badalo',desc:'Quando tocado, produz uma nota baixa que só é audível a poucos passos. Valor sugerido: 10 po.',kind:'Mágica · narrativa',value:10},
+ {name:'Botija de cheiro de chuva',desc:'Ao abrir, libera por alguns segundos o aroma de terra molhada. Valor sugerido: 8 po.',kind:'Mágica · cosmética',value:8},
+ {name:'Pedra de bolso aconchegante',desc:'Permanece morna ou fria conforme a estação, sem aquecer ou resfriar objetos. Valor sugerido: 12 po.',kind:'Mágica · cosmética',value:12},
+ {name:'Tinta de constelações',desc:'A escrita brilha fracamente por alguns minutos e depois desaparece. Não é visível a distância. Valor sugerido: 18 po.',kind:'Mágica · narrativa',value:18},
+ {name:'Dedal de aplausos',desc:'Quando colocado sobre uma mesa, produz um pequeno aplauso ao receber uma batida. Valor sugerido: 10 po.',kind:'Mágica · narrativa',value:10},
+ {name:'Fio que nunca embaraça',desc:'Um carretel de 3 m que se enrola sozinho; não suporta peso nem funciona como corda. Valor sugerido: 15 po.',kind:'Mágica · utilitária menor',value:15},
+ {name:'Flor de papel eterna',desc:'Uma flor dobrada que nunca perde a cor nem se desfaz com água comum. Valor sugerido: 12 po.',kind:'Mágica · cosmética',value:12},
+ {name:'Moeda que gira sozinha',desc:'Uma vez por dia, gira por alguns segundos e cai aleatoriamente. Não prevê resultados. Valor sugerido: 10 po.',kind:'Mágica · narrativa',value:10},
+ {name:'Pincel de assinaturas',desc:'Assina sempre com uma pequena espiral decorativa após o nome. Não imita caligrafia alheia. Valor sugerido: 15 po.',kind:'Mágica · cosmética',value:15}
+];
 function rollIndividual(band){
- if(band===0)return {amount:dice(3,6),unit:'PO',average:10,formula:'3d6 PO'};
- if(band===5)return {amount:dice(2,8)*10,unit:'PO',average:90,formula:'2d8 × 10 PO'};
- if(band===11)return {amount:(rand(1,10)+rand(1,10))*10,unit:'PL',average:110,formula:'2d10 × 10 PL'};
- return {amount:dice(2,8)*100,unit:'PL',average:900,formula:'2d8 × 100 PL'};
+ if(band===0)return {amount:dice(3,6),unit:'PO',formula:'3d6 PO'};
+ if(band===5)return {amount:dice(2,8)*10,unit:'PO',formula:'2d8 × 10 PO'};
+ if(band===11)return {amount:dice(2,10)*10,unit:'PL',formula:'2d10 × 10 PL'};
+ return {amount:dice(2,8)*100,unit:'PL',formula:'2d8 × 100 PL'};
 }
 function rollLair(band){
- if(band===0)return {amount:(rand(1,4)+rand(1,4))*100,unit:'PO',magic:Math.max(0,rand(1,4)-1),formula:'2d4 × 100 PO; 1d4 − 1 itens mágicos'};
- if(band===5)return {amount:Array.from({length:8},()=>rand(1,10)).reduce((a,b)=>a+b,0)*100,unit:'PO',magic:rand(1,3),formula:'8d10 × 100 PO; 1d3 itens mágicos'};
- if(band===11)return {amount:Array.from({length:8},()=>rand(1,8)).reduce((a,b)=>a+b,0)*1000,unit:'PO',magic:rand(1,4),formula:'8d8 × 1.000 PO; 1d4 itens mágicos'};
- return {amount:Array.from({length:6},()=>rand(1,10)).reduce((a,b)=>a+b,0)*10000,unit:'PO',magic:rand(1,6),formula:'6d10 × 10.000 PO; 1d6 itens mágicos'};
+ if(band===0)return {amount:dice(2,4)*100,formula:'2d4 × 100 PO'};
+ if(band===5)return {amount:dice(8,10)*100,formula:'8d10 × 100 PO'};
+ if(band===11)return {amount:dice(8,8)*1000,formula:'8d8 × 1.000 PO'};
+ return {amount:dice(6,10)*10000,formula:'6d10 × 10.000 PO'};
+}
+function profileFor(b){
+ if(!b||b[2]!=='2024')return null;
+ const n=norm(b[0]);
+ if(MM24[n])return MM24[n];
+ const keys=Object.keys(MM24).filter(k=>n.startsWith(k+' ')).sort((a,b)=>b.length-a.length);
+ return keys.length?MM24[keys[0]]:null;
+}
+function fillMonster(b){
+ $('rwMonster').value=b[0]+' ('+b[2]+')';
+ $('rwCreatureSearch').value=b[0];
+ $('rwNd').value=String(bandForCR(b[1]));
+ const p=profileFor(b);
+ if(p){
+  $('rwIndividual').checked=!!p.individual;
+  $('rwHoard').value=p.hoard||'unknown';
+  $('rwProfileNote').textContent='Perfil reconhecido no Livro dos Monstros 2024. '+(p.individual?'Pode ter tesouro individual. ':'')+(p.hoard&&p.hoard!=='none'?'Preferência de covil preenchida automaticamente.':p.hoard==='none'?'Não há preferência de covil; achados seriam incidentais.':'Perfil de covil não disponível nesta ferramenta.');
+ }else{
+  $('rwIndividual').checked=false;
+  $('rwHoard').value='unknown';
+  $('rwProfileNote').textContent=b[2]==='2024'?'ND preenchido. O perfil de tesouro desta criatura não foi associado com segurança ao OCR; você pode preenchê-lo manualmente.':'ND preenchido pela base do Balanceador. O perfil de tesouro do Livro dos Monstros 2024 não se aplica a esta ficha.';
+ }
+}
+const searchEls=['rwCreatureSearch','rwCreatureType','rwCreatureCR','rwCreatureHab','rwCreatureEdition'].map($);
+let shownRows=[];
+function initCreatureSearch(){
+ if(typeof BEST==='undefined'||!Array.isArray(BEST)){ $('rwCreatureHint').textContent='A base do bestiário não ficou disponível nesta tela.';return}
+ const ty=$('rwCreatureType'),cr=$('rwCreatureCR'),hab=$('rwCreatureHab');
+ if(typeof TYPES!=='undefined')TYPES.forEach((v,i)=>ty.add(new Option(v,String(i))));
+ const crs=[...new Set(BEST.map(b=>b[1]))].sort((a,b)=>parseCR(a)-parseCR(b));
+ crs.forEach(v=>cr.add(new Option('ND '+v,v)));
+ if(typeof HABS!=='undefined')HABS.forEach((v,i)=>hab.add(new Option(v,String(i))));
+ const render=()=>{
+  const q=norm($('rwCreatureSearch').value),type=ty.value,nd=cr.value,h=hab.value,ed=$('rwCreatureEdition').value;
+  const active=!!(q||type||nd||h||ed!=='2024');
+  if(!active){$('rwCreatureResults').style.display='none';$('rwCreatureResults').innerHTML='';return}
+  shownRows=BEST.filter(b=>(!q||norm(b[0]).includes(q))&&(type===''||String(b[3])===type)&&(nd===''||b[1]===nd)&&(h===''||!!(b[4]&(1<<Number(h))))&&(ed==='all'||b[2]===ed)).slice(0,80);
+  $('rwCreatureResults').style.display='grid';
+  $('rwCreatureResults').innerHTML=shownRows.slice(0,40).map((b,i)=>'<li><div class="nm"><b>'+esc(b[0])+'</b><small class="meta">ND '+esc(b[1])+' · '+esc(b[2])+' · '+esc(typeof TYPES!=='undefined'?TYPES[b[3]]:'Criatura')+'</small></div><button type="button" class="add-go" data-rw-mon="'+i+'">Selecionar</button></li>').join('')||'<li>Nenhuma criatura encontrada.</li>';
+  $('rwCreatureHint').textContent=shownRows.length>40?'Mostrando 40 resultados. Refine a pesquisa para encontrar outras criaturas.':'Resultados da mesma base usada pelo pesquisador do Balanceador.';
+ };
+ searchEls.forEach(el=>el&&el.addEventListener(el.id==='rwCreatureSearch'?'input':'change',render));
+ $('rwCreatureResults').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-rw-mon]');if(!btn)return;
+  const b=shownRows[+btn.dataset.rwMon];if(!b)return;
+  fillMonster(b);$('rwCreatureResults').style.display='none';
+ });
+}
+function resolveMode(source,individual,hoard){
+ if(source!=='auto')return source;
+ if(individual)return 'individual';
+ if(hoard&&hoard!=='none'&&hoard!=='unknown')return 'lair';
+ if(hoard==='any')return 'lair';
+ return 'none';
+}
+function resolveComposition(requested,hoard,mode){
+ if(requested!=='auto')return requested;
+ if(mode==='lair'){
+  if(hoard==='arcana')return 'gems';
+  if(hoard==='relics')return 'art';
+  if(hoard==='implements')return 'goods';
+ }
+ return 'mixed';
+}
+function makeValuables(total,composition){
+ let categories=composition==='coins'?[]:composition==='gems'?['gems']:composition==='art'?['art']:composition==='goods'?['goods','bars']:['gems','art','goods','bars'];
+ let items=[],remaining=Math.max(0,Math.round(total*100)/100);
+ const target=Math.min(8,Math.max(1,Math.floor(Math.log10(total+1))+1));
+ const tables={gems,art,goods,bars};
+ for(let i=0;i<target&&categories.length&&remaining>=1;i++){
+  const cat=pick(categories),table=tables[cat],opts=table.flatMap(t=>t.n.map(n=>({value:t.v,name:n,kind:cat==='gems'?'Gema':cat==='art'?'Objeto de arte':cat==='goods'?'Bem comercial':'Barra comercial'}))).filter(x=>x.value<=remaining);
+  if(!opts.length)continue;
+  const cap=Math.max(1,remaining/Math.max(1,target-i+1)*1.6);
+  let candidates=opts.filter(x=>x.value<=cap);
+  if(!candidates.length)candidates=opts;
+  const item=pick(candidates);
+  items.push(item);remaining=Math.max(0,Math.round((remaining-item.value)*100)/100);
+ }
+ return {items,remaining};
+}
+function stockItems(extra){
+ const pool=trinkets.slice();
+ const goodsStock=goods.flatMap(t=>t.n.map(n=>({name:n,desc:'Mercadoria comercial. Valor sugerido: '+fmt(t.v)+' po.',kind:'Bem comercial',value:t.v})));
+ const artStock=art.flatMap(t=>t.n.map(n=>({name:n,desc:'Peça de arte ou artesanato. Valor sugerido: '+fmt(t.v)+' po.',kind:'Objeto de arte',value:t.v})));
+ const gemStock=gems.flatMap(t=>t.n.map(n=>({name:n,desc:'Pedra preciosa. Valor sugerido: '+fmt(t.v)+' po.',kind:'Gema',value:t.v})));
+ const all=pool.concat(goodsStock,artStock,gemStock),out=[],count=rand(3,extra?8:6);
+ for(let i=0;i<count&&all.length;i++)out.push(all.splice(rand(0,all.length-1),1)[0]);
+ return out;
 }
 function generate(){
- const nd=+$('rwNd').value, source=$('rwSource').value, pref=$('rwPref').value, chosen=$('rwTheme').value;
- const monster=String($('rwMonster').value||'').trim();
- const creatures=Math.max(1,Math.min(100,+$('rwCreatures').value||1));
-  const type=$('rwType').value, maxR=$('rwRarity').value, special=$('rwBoss').checked;
- const band=nd<=0?0:nd<=5?5:nd<=11?11:17;
- let mode=source;
- if(pref==='none')mode='none';
- if(pref==='individual'&&source==='lair')mode='individual';
- const extraApplied=special&&(mode==='shop'||mode==='explore');
- let themeKey=chosen==='auto'?null:chosen;
- if(!themeKey&&['arcana','armaments','relics','implements'].includes(pref))themeKey=pref;
- if(!themeKey&&mode==='lair'&&pref==='any')themeKey=Object.keys(themes)[rand(0,3)];
- let title=mode==='lair'?'Tesouro de covil':mode==='individual'?'Tesouro individual':mode==='shop'?'Estoque de loja':mode==='explore'?'Achado de exploração':'Sem tesouro';
- let lines=[title, 'ND de referência: '+$('rwNd').selectedOptions[0].text, 'Criaturas: '+creatures];
+ const nd=+$('rwNd').value,source=$('rwSource').value,individual=$('rwIndividual').checked,hoard=$('rwHoard').value;
+ const monster=String($('rwMonster').value||'').trim(),creatures=Math.max(1,Math.min(100,+$('rwCreatures').value||1));
+ const composition=$('rwComposition').value,extra=$('rwBoss').checked,band=nd<=0?0:nd<=5?5:nd<=11?11:17;
+ const mode=resolveMode(source,individual,hoard);
+ const title=mode==='lair'?'Tesouro de covil':mode==='individual'?'Tesouro individual':mode==='shop'?'Estoque de loja':mode==='explore'?'Tesouro de exploração':'Sem tesouro';
+ const lines=[title,'ND de referência: '+bands[band],'Criaturas: '+creatures];
  if(monster)lines.push('Criatura: '+monster);
- let coinText='', magicCount=0, items=[];
+ lines.push('Tesouro individual no perfil: '+(individual?'sim':'não / não informado'));
+ lines.push('Perfil de covil: '+(hoard==='unknown'?'não informado':hoard==='none'?'nenhum':hoard==='any'?'qualquer':hoard==='arcana'?'arcano':hoard==='relics'?'religioso':'utilitário'));
+ let totalGp=0,rollLabel='',items=[],remaining=0,comp=resolveComposition(composition,hoard,mode),note='';
  if(mode==='none'){
-  lines.push('A preferência informada é “Nenhum”: não foi gerado tesouro.');
- }else if(mode==='individual'){
-  const r=rollIndividual(band),total=r.amount*creatures;
-  coinText=fmt(total)+' '+r.unit;
-  lines.push('Tesouro individual: '+r.formula+(creatures>1?' × '+creatures+' criaturas':''));
-  lines.push('Total rolado: '+coinText);
- }else if(mode==='lair'){
-  const r=rollLair(band); coinText=fmt(r.amount)+' '+r.unit; magicCount=r.magic;
-  lines.push('Tesouro de covil: '+r.formula);
-  lines.push('Tesouro monetário: '+coinText);
-  lines.push('Quantidade de itens mágicos sugerida: '+magicCount);
-  if(themeKey)lines.push('Tema '+themes[themeKey].label+': '+themes[themeKey].loot);
-  else lines.push('Tema: qualquer categoria, conforme a preferência da criatura.');
-  
+  note='O perfil selecionado não indica tesouro deliberado. Qualquer achado seria incidental; escolha Exploração/baú para criar um esconderijo.';
+ }else if(mode==='individual'||mode==='lair'||mode==='explore'){
+  const r=mode==='individual'?rollIndividual(band):rollLair(band);
+  if(mode==='individual'){
+   const amount=r.amount*creatures;
+   totalGp=amount*(r.unit==='PL'?10:1);
+   rollLabel=r.formula+(creatures>1?' × '+creatures+' criaturas':'')+' = '+fmt(amount)+' '+r.unit;
+  }else{
+   totalGp=r.amount;
+   rollLabel=r.formula+' = '+fmt(r.amount)+' PO';
+  }
+  const built=makeValuables(totalGp,comp);items=built.items;remaining=built.remaining;
+  lines.push('Rolagem de referência: '+rollLabel);
+  lines.push('Valor total: '+fmt(totalGp)+' PO equivalentes');
+  if(comp==='gems')lines.push('Composição: pedras preciosas');
+  else if(comp==='art')lines.push('Composição: objetos de arte');
+  else if(comp==='goods')lines.push('Composição: bens comerciais e barras');
+  else if(comp==='coins')lines.push('Composição: moedas e barras');
+  else lines.push('Composição: mista');
+  items.forEach(x=>lines.push(x.kind+': '+x.name+' — '+fmt(x.value)+' PO'));
+  if(remaining>0.009)lines.push('Saldo em moedas: '+fmt(remaining)+' PO equivalentes');
+  if(mode==='explore')note='Baú de exploração: a tabela de covil foi usada como referência de valor; a composição é uma adaptação do gerador.';
+  if(mode==='individual'&&individual&&hoard!=='none'&&hoard!=='unknown')note='A criatura também tem uma preferência de covil; selecione “Tesouro de covil” se a recompensa vier do esconderijo, em vez dos pertences individuais.';
+  if(hoard==='unknown')note=(note?note+' ':'')+'O perfil de covil não foi mapeado automaticamente; a composição pode ser ajustada manualmente.';
  }else{
-  const maxIndex=Math.max(0,rarities.indexOf(maxR));
-  const candidates=type==='coins'?[]:(typeof window.getRewardCandidates==='function'?window.getRewardCandidates(type,maxIndex):[]);
-  const count=type==='coins'?0:(mode==='shop'?rand(3,7):rand(1,extraApplied?4:2));
-  const pool=type==='trinkets'?trinkets.slice():candidates.slice();
-  for(let i=0;i<count&&pool.length;i++)items.push(pool.splice(rand(0,pool.length-1),1)[0]);
-  if(mode==='explore')lines.push('Achado narrativo: examine o local e adapte a quantidade e o valor ao contexto.');
-  if(mode==='shop')lines.push('Estoque comum: itens abaixo são mercadorias disponíveis, não um tesouro encontrado.');
-  items.forEach(x=>lines.push(x.name+' — '+x.desc));
+  items=stockItems(extra);
+  items.forEach(x=>lines.push(x.name+' — '+(x.desc||('Valor sugerido: '+fmt(x.value||0)+' po.'))));
+  note='Estoque ilustrativo de loja: os preços são sugestões de referência, não uma tabela oficial de preços de mercadorias.';
  }
- const itemRows=items.map(x=>'<li><b>'+x.name+'</b><small>'+(x.kind?x.kind+' · ':'')+x.desc+'</small></li>').join('');
- const extra=mode==='lair'&&magicCount
-  ?'<li><b>'+magicCount+' item(ns) mágico(s) a determinar</b><small>Quantidade sugerida pela tabela oficial de tesouro de covil. O catálogo mágico ainda será integrado.</small></li>':'';
- const themeCard=themeKey&&mode==='lair'?'<li><b>Tema: '+themes[themeKey].label+'</b><small>'+themes[themeKey].loot+'</small></li>':'';
- const empty=mode==='shop'||mode==='explore'?(!items.length?'<li><b>Nenhum item da lista corresponde aos filtros.</b></li>':''):'';
- const preferenceText=pref==='any'?'Qualquer':pref==='individual'?'Individual':pref==='none'?'Nenhum':themes[pref].label;
- const meta='<div class="reward-head"><h3>✻ '+title+'</h3><span class="reward-pill">ND '+$('rwNd').selectedOptions[0].text+' · '+creatures+' criatura(s)</span></div>'+(monster?'<p class="note">Criatura informada: '+monster.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</p>':'');
- const summary=mode==='none'?'Nenhum tesouro':coinText?coinText:(items.length+' mercadoria(s)/objeto(s)');
- result.innerHTML=meta+'<ul class="reward-list">'+(coinText?'<li><b>Moedas</b><small>'+coinText+'</small></li>':'')+themeCard+extra+itemRows+empty+(mode==='none'?'<li><b>Preferência: Nenhum</b><small>O livro indica que qualquer tesouro encontrado seria incidental.</small></li>':'')+'</ul><div class="reward-total">'+summary+' · Preferência: '+preferenceText+(extraApplied?' · quantidade extra caseira':'')+'</div>';
+ const rows=items.map(x=>'<li><b>'+esc(x.name)+'</b><small>'+esc(x.kind||'Objeto')+' · '+esc(x.desc||('Valor de referência: '+fmt(x.value)+' po.'))+'</small></li>').join('');
+ const meta='<div class="reward-head"><h3>✻ '+title+'</h3><span class="reward-pill">ND '+bands[band]+' · '+creatures+' criatura(s)</span></div>'+(monster?'<p class="note">Criatura: '+esc(monster)+'</p>':'');
+ const money=totalGp?'<li><b>Valor monetário de referência</b><small>'+esc(rollLabel)+' · '+fmt(totalGp)+' PO equivalentes</small></li>':'';
+ const balance=totalGp&&remaining>0.009?'<li><b>Saldo em moedas</b><small>'+fmt(remaining)+' PO equivalentes</small></li>':'';
+ const empty=mode==='none'?'<li><b>Nenhum tesouro deliberado</b><small>'+esc(note)+'</small></li>':(!items.length&&!money?'<li><b>Nenhum objeto gerado para esta configuração.</b></li>':'');
+ result.innerHTML=meta+'<ul class="reward-list">'+money+rows+balance+empty+'</ul><div class="reward-total">'+(totalGp?'Total: '+fmt(totalGp)+' PO equivalentes':items.length+' item(ns) no estoque')+'</div>'+(note?'<p class="note">'+esc(note)+'</p>':'');
  last=lines.join('\n');
 }
+let last='';
 $('rwGenerate').addEventListener('click',generate);
 $('rwAgain').addEventListener('click',generate);
 $('rwCopy').addEventListener('click',async()=>{
@@ -3984,6 +4212,7 @@ $('rwCopy').addEventListener('click',async()=>{
  catch(e){const ta=document.createElement('textarea');ta.value=last;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
  $('rwCopy').textContent='Copiado!';setTimeout(()=>$('rwCopy').textContent='Copiar resultado',1400);
 });
+initCreatureSearch();
 })();</script>
 
 
