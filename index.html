@@ -383,9 +383,9 @@ body .panel{transition:box-shadow .3s}body .panel:hover{box-shadow:0 20px 42px -
         <label class="f">Quantidade de criaturas<input id="rwCreatures" type="number" min="1" max="100" value="1"></label>
         <label class="f">Preferência da criatura<select id="rwPref"><option value="any">Qualquer (Any)</option><option value="individual">Individual</option><option value="none">Nenhum</option><option value="arcana">Arcano</option><option value="armaments">Bélico</option><option value="relics">Religioso</option><option value="implements">Utilitário</option></select></label>
         <label class="f">Tema do tesouro<select id="rwTheme"><option value="auto">Automático / aleatório</option><option value="arcana">Arcano</option><option value="armaments">Bélico</option><option value="relics">Religioso</option><option value="implements">Utilitário</option></select></label>
-        <label class="f">Tipo de recompensa<select id="rwType"><option value="mixed">Variada</option><option value="coins">Somente moedas</option><option value="consumables">Consumíveis</option><option value="magic">Itens mágicos</option><option value="mundane">Tesouro e objetos</option></select></label>
+        <label class="f">Tipo de recompensa<select id="rwType"><option value="mixed">Variada</option><option value="coins">Somente moedas</option><option value="consumables">Consumíveis</option><option value="magic">Itens mágicos</option><option value="mundane">Tesouro e objetos</option><option value="trinkets">Bugigangas (sem impacto em combate)</option></select></label>
         <label class="f">Raridade máxima<select id="rwRarity"><option value="common">Comum</option><option value="uncommon" selected>Incomum</option><option value="rare">Raro</option><option value="veryrare">Muito raro</option><option value="legendary">Lendário</option></select></label>
-        <label class="f reward-check"><input id="rwBoss" type="checkbox"> Tesouro especial (regra caseira)</label>
+        <label class="f reward-check"><input id="rwBoss" type="checkbox"> Mais objetos (regra caseira)</label>
       </div>
       <div class="reward-actions"><button type="button" class="pri" id="rwGenerate">❄ Gerar recompensas</button><button type="button" id="rwAgain">↻ Gerar novamente</button><button type="button" id="rwCopy">Copiar resultado</button></div>
       <div id="rwResult" class="reward-result" aria-live="polite"><div class="reward-empty"><span>✻</span><b>Seu próximo tesouro aguarda.</b><small>Configure as opções e clique em “Gerar recompensas”.</small></div></div>
@@ -3883,6 +3883,33 @@ const themes={
  implements:{label:'Utilitário',loot:'Moedas ou barras comerciais, além de itens mágicos úteis em situações gerais.'}
 };
 let last='';
+const trinkets=[
+ {name:'Moeda com um furo quadrado',desc:'Uma moeda antiga perfurada de modo perfeitamente quadrado. Valor sugerido: 2 pp.',kind:'Mundana'},
+ {name:'Miniatura de navio em garrafa',desc:'O navio parece mudar de posição quando ninguém olha. Valor sugerido: 8 po.',kind:'Mundana'},
+ {name:'Mapa sem nomes',desc:'Mostra um litoral desconhecido, mas não possui escala nem indicações. Valor sugerido: 5 po.',kind:'Mundana'},
+ {name:'Medalhão com retrato apagado',desc:'O rosto foi raspado com cuidado; o verso traz uma data. Valor sugerido: 3 po.',kind:'Mundana'},
+ {name:'Caixinha de música emperrada',desc:'Toca apenas quatro notas antes de parar. Valor sugerido: 7 po.',kind:'Mundana'},
+ {name:'Dente de animal polido',desc:'Tem um pequeno símbolo gravado na raiz. Valor sugerido: 5 pp.',kind:'Mundana'},
+ {name:'Lente de vidro azul',desc:'Colorida e levemente irregular; pode pertencer a um instrumento antigo. Valor sugerido: 1 po.',kind:'Mundana'},
+ {name:'Baralho incompleto',desc:'Faltam duas cartas; as restantes têm ilustrações de lugares. Valor sugerido: 4 po.',kind:'Mundana'},
+ {name:'Chave sem fechadura',desc:'Uma chave de bronze com cabo em forma de folha. Valor sugerido: 1 po.',kind:'Mundana'},
+ {name:'Dedal de prata amassado',desc:'Tem iniciais gravadas no interior. Valor sugerido: 8 pp.',kind:'Mundana'},
+ {name:'Pena que muda de cor',desc:'Uma pena comum que alterna lentamente entre três tons suaves. Efeito apenas visual; valor sugerido: 10 po.',kind:'Mágica · cosmética'},
+ {name:'Botão de luz morna',desc:'Ao ser pressionado, brilha como uma vela por um minuto. Não ilumina além de 1,5 m. Valor sugerido: 15 po.',kind:'Mágica · cosmética'},
+ {name:'Fita de ecos',desc:'Uma vez por dia, repete em sussurro as últimas três palavras ditas perto dela. Não transmite mensagens novas. Valor sugerido: 20 po.',kind:'Mágica · narrativa'},
+ {name:'Ampulheta ascendente',desc:'Por um minuto, a areia cai para cima; não mede o tempo com precisão. Valor sugerido: 15 po.',kind:'Mágica · cosmética'},
+ {name:'Espelho de céu noturno',desc:'À noite, reflete um céu estrelado mesmo sob teto fechado. Não revela locais nem criaturas. Valor sugerido: 25 po.',kind:'Mágica · cosmética'},
+ {name:'Sino sem badalo',desc:'Quando tocado, produz uma nota baixa que só é audível a poucos passos. Valor sugerido: 10 po.',kind:'Mágica · narrativa'},
+ {name:'Botija de cheiro de chuva',desc:'Ao abrir, libera por alguns segundos o aroma de terra molhada. Valor sugerido: 8 po.',kind:'Mágica · cosmética'},
+ {name:'Pedra de bolso aconchegante',desc:'Permanece morna ou fria conforme a estação, sem aquecer ou resfriar objetos. Valor sugerido: 12 po.',kind:'Mágica · cosmética'},
+ {name:'Tinta de constelações',desc:'A escrita brilha fracamente por alguns minutos e depois desaparece. Não é visível a distância. Valor sugerido: 18 po.',kind:'Mágica · narrativa'},
+ {name:'Dedal de aplausos',desc:'Quando colocado sobre uma mesa, produz um pequeno aplauso ao receber uma batida. Valor sugerido: 10 po.',kind:'Mágica · narrativa'},
+ {name:'Fio que nunca embaraça',desc:'Um carretel de 3 m que se enrola sozinho; não suporta peso nem funciona como corda. Valor sugerido: 15 po.',kind:'Mágica · utilitária menor'},
+ {name:'Flor de papel eterna',desc:'Uma flor dobrada que nunca perde a cor nem se desfaz com água comum. Valor sugerido: 12 po.',kind:'Mágica · cosmética'},
+ {name:'Moeda que gira sozinha',desc:'Uma vez por dia, gira por alguns segundos e cai aleatoriamente. Não prevê resultados. Valor sugerido: 10 po.',kind:'Mágica · narrativa'},
+ {name:'Pincel de assinaturas',desc:'Assina sempre com uma pequena espiral decorativa após o nome. Não imita caligrafia alheia. Valor sugerido: 15 po.',kind:'Mágica · cosmética'}
+];
+
 function rollIndividual(band){
  if(band===0)return {amount:dice(3,6),unit:'PO',average:10,formula:'3d6 PO'};
  if(band===5)return {amount:dice(2,8)*10,unit:'PO',average:90,formula:'2d8 × 10 PO'};
@@ -3927,13 +3954,14 @@ function generate(){
  }else{
   const maxIndex=Math.max(0,rarities.indexOf(maxR));
   const candidates=type==='coins'?[]:(typeof window.getRewardCandidates==='function'?window.getRewardCandidates(type,maxIndex):[]);
-  const count=type==='coins'?0:(mode==='shop'?rand(3,7):rand(1,special?4:2)), pool=candidates.slice();
+  const count=type==='coins'?0:(mode==='shop'?rand(3,7):rand(1,special?4:2));
+  const pool=type==='trinkets'?trinkets.slice():candidates.slice();
   for(let i=0;i<count&&pool.length;i++)items.push(pool.splice(rand(0,pool.length-1),1)[0]);
   if(mode==='explore')lines.push('Achado narrativo: examine o local e adapte a quantidade e o valor ao contexto.');
   if(mode==='shop')lines.push('Estoque comum: itens abaixo são mercadorias disponíveis, não um tesouro encontrado.');
   items.forEach(x=>lines.push(x.name+' — '+x.desc));
  }
- const itemRows=items.map(x=>'<li><b>'+x.name+'</b><small>'+x.desc+'</small></li>').join('');
+ const itemRows=items.map(x=>'<li><b>'+x.name+'</b><small>'+(x.kind?x.kind+' · ':'')+x.desc+'</small></li>').join('');
  const extra=mode==='lair'&&magicCount
   ?'<li><b>'+magicCount+' item(ns) mágico(s) a determinar</b><small>Quantidade sugerida pela tabela oficial de tesouro de covil. O catálogo mágico ainda será integrado.</small></li>':'';
  const themeCard=themeKey&&mode==='lair'?'<li><b>Tema: '+themes[themeKey].label+'</b><small>'+themes[themeKey].loot+'</small></li>':'';
