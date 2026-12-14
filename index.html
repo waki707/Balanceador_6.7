@@ -386,7 +386,7 @@ body .panel{transition:box-shadow .3s}body .panel:hover{box-shadow:0 20px 42px -
         <label class="f">Tema do tesouro<select id="rwTheme"><option value="auto">Automático / aleatório</option><option value="arcana">Arcano</option><option value="armaments">Bélico</option><option value="relics">Religioso</option><option value="implements">Utilitário</option></select></label>
         <label class="f">Tipo de recompensa<select id="rwType"><option value="mixed">Variada</option><option value="coins">Somente moedas</option><option value="consumables">Consumíveis</option><option value="magic">Itens mágicos</option><option value="mundane">Tesouro e objetos</option><option value="trinkets">Bugigangas (sem impacto em combate)</option></select></label>
         <label class="f">Raridade máxima<select id="rwRarity"><option value="common">Comum</option><option value="uncommon" selected>Incomum</option><option value="rare">Raro</option><option value="veryrare">Muito raro</option><option value="legendary">Lendário</option></select></label>
-        <label class="f reward-check"><input id="rwBoss" type="checkbox"> Mais objetos (regra caseira)</label>
+        <label class="f reward-check"><input id="rwBoss" type="checkbox"> Mais itens em exploração/loja (caseiro)</label>
       </div>
       <div class="reward-actions"><button type="button" class="pri" id="rwGenerate">❄ Gerar recompensas</button><button type="button" id="rwAgain">↻ Gerar novamente</button><button type="button" id="rwCopy">Copiar resultado</button></div>
       <div id="rwResult" class="reward-result" aria-live="polite"><div class="reward-empty"><span>✻</span><b>Seu próximo tesouro aguarda.</b><small>Configure as opções e clique em “Gerar recompensas”.</small></div></div>
@@ -3932,6 +3932,7 @@ function generate(){
  let mode=source;
  if(pref==='none')mode='none';
  if(pref==='individual'&&source==='lair')mode='individual';
+ const extraApplied=special&&(mode==='shop'||mode==='explore');
  let themeKey=chosen==='auto'?null:chosen;
  if(!themeKey&&['arcana','armaments','relics','implements'].includes(pref))themeKey=pref;
  if(!themeKey&&mode==='lair'&&pref==='any')themeKey=Object.keys(themes)[rand(0,3)];
@@ -3953,11 +3954,11 @@ function generate(){
   lines.push('Quantidade de itens mágicos sugerida: '+magicCount);
   if(themeKey)lines.push('Tema '+themes[themeKey].label+': '+themes[themeKey].loot);
   else lines.push('Tema: qualquer categoria, conforme a preferência da criatura.');
-  if(special)lines.push('Regra caseira: tesouro especial ativado; revise o resultado antes de concedê-lo.');
+  
  }else{
   const maxIndex=Math.max(0,rarities.indexOf(maxR));
   const candidates=type==='coins'?[]:(typeof window.getRewardCandidates==='function'?window.getRewardCandidates(type,maxIndex):[]);
-  const count=type==='coins'?0:(mode==='shop'?rand(3,7):rand(1,special?4:2));
+  const count=type==='coins'?0:(mode==='shop'?rand(3,7):rand(1,extraApplied?4:2));
   const pool=type==='trinkets'?trinkets.slice():candidates.slice();
   for(let i=0;i<count&&pool.length;i++)items.push(pool.splice(rand(0,pool.length-1),1)[0]);
   if(mode==='explore')lines.push('Achado narrativo: examine o local e adapte a quantidade e o valor ao contexto.');
@@ -3972,7 +3973,7 @@ function generate(){
  const preferenceText=pref==='any'?'Qualquer':pref==='individual'?'Individual':pref==='none'?'Nenhum':themes[pref].label;
  const meta='<div class="reward-head"><h3>✻ '+title+'</h3><span class="reward-pill">ND '+$('rwNd').selectedOptions[0].text+' · '+creatures+' criatura(s)</span></div>'+(monster?'<p class="note">Criatura informada: '+monster.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</p>':'');
  const summary=mode==='none'?'Nenhum tesouro':coinText?coinText:(items.length+' mercadoria(s)/objeto(s)');
- result.innerHTML=meta+'<ul class="reward-list">'+(coinText?'<li><b>Moedas</b><small>'+coinText+'</small></li>':'')+themeCard+extra+itemRows+empty+(mode==='none'?'<li><b>Preferência: Nenhum</b><small>O livro indica que qualquer tesouro encontrado seria incidental.</small></li>':'')+'</ul><div class="reward-total">'+summary+' · Preferência: '+preferenceText+(special?' · regra caseira ativada':'')+'</div>';
+ result.innerHTML=meta+'<ul class="reward-list">'+(coinText?'<li><b>Moedas</b><small>'+coinText+'</small></li>':'')+themeCard+extra+itemRows+empty+(mode==='none'?'<li><b>Preferência: Nenhum</b><small>O livro indica que qualquer tesouro encontrado seria incidental.</small></li>':'')+'</ul><div class="reward-total">'+summary+' · Preferência: '+preferenceText+(extraApplied?' · quantidade extra caseira':'')+'</div>';
  last=lines.join('\n');
 }
 $('rwGenerate').addEventListener('click',generate);
